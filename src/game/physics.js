@@ -1106,9 +1106,17 @@
       b.vz = Math.max(110, -b.vz * 0.5)
       const v = Math.hypot(b.vx, b.vy)
       if (v < 70) {
-        const n = poly.length, dx = b.x - poly.reduce((q, p) => q + p[0], 0) / n, dy = b.y - poly.reduce((q, p) => q + p[1], 0) / n, d = Math.hypot(dx, dy)
-        b.vx = d > 0.5 ? (dx / d) * 70 : 70
-        b.vy = d > 0.5 ? (dy / d) * 70 : 0
+        // Over the nearest side, and not away from the middle: along a wall that leads into the next tower, for ever.
+        let near = 1e9
+        for (let i = 0; i < poly.length; i++) {
+          const [px, py] = poly[i], [qx, qy] = poly[(i + 1) % poly.length], ex = qx - px, ey = qy - py
+          const k = Math.max(0, Math.min(1, ((b.x - px) * ex + (b.y - py) * ey) / (ex * ex + ey * ey || 1)))
+          const dx = px + ex * k - b.x, dy = py + ey * k - b.y, d = Math.hypot(dx, dy)
+          if (d < 0.01 || d >= near) continue
+          near = d
+          b.vx = (dx / d) * 70
+          b.vy = (dy / d) * 70
+        }
       }
       sim.events.push({ type: 'wall', v: 200, x: b.x, y: b.y })
       return true

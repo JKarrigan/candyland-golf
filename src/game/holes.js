@@ -14,19 +14,6 @@
   /** A rectangle with every corner rounded. */
   const lane = (x, y, w, h, r = 34) => rect(x, y, w, h).map(p => [...p, r])
 
-  /** A round bowl with a straight lane running into its left side. */
-  function keyhole(cx, cy, r, x0, y0, y1) {
-    const half = Math.asin((y1 - y0) / 2 / r)
-    const out = [[x0, y1, 30], [x0, y0, 30]]
-    for (let i = 0; i <= 44; i++) {
-      const a = Math.PI + half + (i / 44) * (Math.PI * 2 - half * 2)
-      out.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r])
-    }
-    return out
-  }
-
-  const wall = (x1, y1, x2, y2) => bar(x1, y1, x2, y2, 22)
-
   /**
    * Houses over the way: two solid sides, a passage that pushes a slow ball on, and blades `sail` in front of the door.
    * (x, y) is the middle of the front, `half` half the passage, `wide` half the house.
@@ -42,7 +29,20 @@
     const l = Math.hypot(to[0] - x, to[1] - y), c = (to[0] - x) / l, s = (to[1] - y) / l
     return { cannons: [{ x, y, r: 24, to, hang }], carriage: { poly: rect(22, -24, 49, 48).map(([a, b]) => [x + a * c - b * s, y + a * s + b * c]), h: 40 } }
   }
-  const gun = cannon(200, 450, [610, 400], 1.3)
+  const gun = cannon(186, 706, [980, 470], 1.7)
+  const TOWERS = [[576, 200], [576, 680], [1290, 200], [1290, 680]]
+
+  /** A house of the gingerbread village, the size of its model. (x, y) is the middle of the front; the door leads towards dir, 0 or 90. */
+  const house = (x, y, speed, phase, tint, dir = 0) => {
+    const turn = p => (dir ? p.map(([a, b]) => [x - b, y + a]) : p.map(([a, b]) => [x + a, y + b]))
+    return {
+      solids: [{ poly: turn(rect(0, -74, 130, 42)), h: 70 }, { poly: turn(rect(0, 32, 130, 42)), h: 70 }],
+      sails: [{ x: dir ? x : x - 10, y: dir ? y - 10 : y, dir, hub: 76, len: 72, w: 20, speed, phase }],
+      boosts: [{ area: turn(rect(0, -32, 130, 64)), dir, a: 220, hidden: true }],
+      places: [{ name: 'mill_house_2', x, y, dir, tint, cover: [0, -38, 130, 38] }],
+    }
+  }
+  const merge = (...l) => l.reduce((a, b) => { for (const k in b) a[k] = [...(a[k] || []), ...b[k]]; return a }, {})
 
   const HUGE = rect(-900, -900, 3600, 3000)
   const from = x => rect(x, -900, 3000, 3000), upTo = x => rect(-900, -900, x + 900, 3000)
@@ -303,18 +303,70 @@
     },
     {
       name: 'Lollipop Swirl', par: 3, world: 0,
-      hint: 'Follow the swirl, or let the jelly throw you in.',
-      tee: [140, 300], cup: [620, 300],
-      fairway: [keyhole(620, 300, 235, 80, 245, 355)],
-      blocks: [strip([...arc(620, 300, t => 235 - 72 * t, 193.5, 146, 8), ...arc(620, 300, t => 163 - 76 * t, 145, -196, 60)], 18)],
-      springs: [{ x: 300, y: 300, r: 32, keep: true }],
-      bumpers: [[620, 251, 18], [662, 324, 18], [578, 324, 18]],
+      hint: 'Slide round the rim, or drop straight in and hope it stays.',
+      tee: [110, 420], cup: [800, 420],
+      fairway: shapes[20].fairway,
+      // A high rim round a low middle.
+      levels: [{ area: HUGE, z: 0 }, { area: ring(800, 420, 168, 1000), z: 44, ledge: true, round: [800, 420, 168, 1000], cut: rect(752, 560, 96, 132) }, { area: rect(752, 582, 96, 110), z: 44, to: 0, dir: 270 }],
+      blocks: [bar(750, 580, 750, 690, 16), bar(850, 580, 850, 690, 16)],
+      water: shapes[20].water,
+      discs: [{ x: 572, y: 420, r: 50, speed: 2.4 }],
+      posts: [[800, 178, 14], [1010, 330, 14]],
+      places: [{ name: 'candy_bow', x: 330, y: 530, up: 8, table: true, r: 60 }],
     },
     {
-      name: 'Loop de Lick', par: 4, world: 0,
+      name: 'Triple Truffle', par: 3, world: 0,
+      hint: 'Every truffle has a hole in the top. The last one is the cup.',
+      tee: [195, 300], cup: [620, 650],
+      // A heart shaped box of chocolates.
+      fairway: shapes[21].fairway,
+      levels: [{ area: HUGE, z: 0 }, { area: rect(-900, -900, 1460, 1340), z: 66, ledge: true }, { area: rect(660, -900, 1400, 1340), z: 30 }, { area: rect(560, -900, 100, 1340), z: 66, to: 30, dir: 0 }, { area: rect(660, 440, 1400, 100), z: 30, to: 0, dir: 90 }],
+      blocks: [bar(545, 440, 668, 440, 18), bar(660, 432, 660, 548, 18)],
+      mounds: [{ x: 400, y: 290, r0: 30, r1: 126, a: 250 }, { x: 860, y: 290, r0: 30, r1: 126, a: 250 }, { x: 620, y: 650, r0: 36, r1: 118, a: 190 }],
+      water: shapes[21].water,
+      tubes: [{ in: [400, 290], out: [700, 200], dir: 29.4, depth: 34 }, { in: [860, 290], out: [775, 607], dir: 164.5, depth: 34 }],
+      posts: [[500, 130, 15], [860, 480, 15]],
+    },
+    {
+      name: 'The Candy Express', par: 3, world: 0,
+      hint: 'Through the yard between the trains, or the long way round the rails.',
+      tee: [120, 380], cup: [1300, 560],
+      fairway: shapes[22].fairway,
+      levels: [{ area: HUGE, z: 0 }, { area: upTo(1080), z: 40 }, { area: rect(1080, -900, 100, 3000), z: 40, to: 0, dir: 0 }],
+      trains: [{ track: { x: 590, y: 380, w: 300, h: 170, r: 150 }, count: 3, cars: 2, gap: 4, speed: 210 }],
+      tubes: [{ in: [770, 380], out: [1262, 484], dir: 40, depth: 34 }],
+      water: shapes[22].water,
+      sand: [blob(590, 142, 74, 32, 2)], posts: [[800, 610, 15], [380, 622, 15]], bumpers: [[1180, 530, 15]],
+      solids: [{ poly: rect(88, 196, 128, 90), h: 60 }], places: [{ name: 'station', x: 152, y: 241 }],
+    },
+    {
+      name: 'Pipe Dream', par: 3, world: 0,
+      hint: 'Every pipe is a bet. The ones behind the chocolate pay best.',
+      tee: [120, 420], cup: [1250, 330],
+      fairway: shapes[23].fairway,
+      levels: [{ area: HUGE, z: 0 }, { area: upTo(900), z: 42 }, { area: upTo(455), z: 84 }],
+      // They must not cross: under the cake there is only room for one.
+      tubes: [{ in: [345, 540], out: [560, 520], dir: 330, depth: 34 }, { in: [345, 275], out: [1015, 400], dir: 0, depth: 34 }, { in: [785, 530], out: [1010, 530], dir: 330, depth: 34 }, { in: [785, 290], out: [1080, 270], dir: 30, depth: 34 }],
+      water: shapes[23].water, bridges: [rect(244, 250, 72, 50), rect(682, 270, 72, 50)],
+      posts: [[690, 440, 16], [1140, 440, 15]], sand: [blob(1140, 535, 56, 36, 2)], bumpers: [[1200, 240, 16]],
+    },
+    {
+      name: 'The Merry-Go-Round', par: 4, world: 0,
+      hint: 'Over the wafer onto the ride, or stroll round to the gate.',
+      tee: [500, 400], cup: [872, 400],
+      // The canopy from above, with a scalloped hem.
+      fairway: shapes[24].fairway,
+      ride: { x: 760, y: 400, r: 165, speed: 0.52, cup: { d: 112, a: 0 }, column: 26, riders: [50, 110, 180, 250, 310].map(a => ({ a, d: 145, r: 13 })) },
+      water: shapes[24].water, bridges: [rect(526, 372, 60, 56)],
+      posts: [[930, 160, 13]],
+    },
+
+    // ── The Chocolate Works, sour ──
+    {
+      name: 'Loop de Lick', par: 4, world: 1,
       hint: 'All aboard! Drop, loop, bend, loop. Keep your hands inside.',
       tee: [120, 130], cup: [1110, 760],
-      fairway: shapes[21].fairway,
+      fairway: shapes[25].fairway,
       // The station stands high. One steep drop, then a bend, a hump, and down to the green.
       levels: [{ area: HUGE, z: 0 }, { area: rect(-900, -900, 3000, 1540), z: 42 }, { area: rect(60, 600, 260, 110), z: 42, to: 0, dir: 90 }, { area: rect(-900, -900, 1160, 1283), z: 150 }, { area: rect(260, -900, 260, 1283), z: 150, to: 42, dir: 0 }, { area: rect(330, 350, 190, 40), z: 42 },
         { area: rect(880, 376, 120, 244), z: 72, to: 42, dir: 0 }, { area: rect(760, 376, 120, 244), z: 72, to: 42, dir: 180 }],
@@ -325,201 +377,163 @@
       bumpers: [[560, 765, 17], [680, 835, 17]], posts: [[1170, 740, 14]],
     },
     {
-      name: 'Taffy Pull', par: 4, world: 0,
-      hint: 'Ride the taffy over the top, or slip between the hooks.',
-      tee: [130, 380], cup: [1300, 440],
-      // A wrapped sweet: two twisted ends and the taffy in the middle.
-      fairway: shapes[22].fairway,
-      levels: [{ area: HUGE, z: 0 }, { area: upTo(1010), z: 44 }, { area: rect(1010, -900, 110, 3000), z: 44, to: 0, dir: 0 }],
-      belts: [{ area: rect(440, 130, 500, 92), dir: 0, v: 160 }, { area: rect(440, 538, 520, 92), dir: 180, v: 120 }],
-      water: shapes[22].water,
-      rotors: [{ x: 610, y: 338, arms: 2, len: 54, w: 13, hub: 15, speed: 1 }, { x: 790, y: 422, arms: 2, len: 54, w: 13, hub: 15, speed: -1, phase: 0.35 }],
-      tubes: [{ in: [920, 584], out: [1200, 300], dir: 0, depth: 34 }],
-      bumpers: [[1210, 480, 16], [1250, 370, 16]], posts: [[420, 470, 13]],
+      name: 'Box of Chocolates', par: 4, world: 1,
+      hint: 'Three rows, three fillings: caramel, cherry liqueur, jelly.',
+      tee: [130, 660], cup: [1240, 170],
+      fairway: shapes[26].fairway,
+      // Left column, then three rows, then the cup's own chocolate.
+      blocks: [bar(300, 30, 300, 110, 22), bar(300, 230, 300, 370, 22), bar(300, 470, 300, 610, 22), bar(300, 730, 300, 806, 22),
+        bar(300, 300, 1040, 300, 22), bar(300, 540, 1040, 540, 22),
+        bar(1040, 30, 1040, 116, 22), bar(1040, 224, 1040, 372, 22), bar(1040, 468, 1040, 612, 22), bar(1040, 724, 1040, 806, 22),
+        bar(700, 540, 700, 806, 22)],
+      belts: [{ area: rect(420, 110, 440, 120), dir: 0, v: 130 }],
+      water: shapes[26].water, bridges: [rect(392, 398, 516, 44)],
+      rotors: [{ x: 975, y: 420, arms: 2, len: 58, w: 13, hub: 15, speed: 2.2 }],
+      springs: [{ x: 640, y: 670, r: 34, keep: true }], discs: [{ x: 460, y: 660, r: 84, speed: 1.8 }],
+      posts: [[1140, 170, 14], [170, 520, 15]], sand: [blob(870, 670, 60, 40, 3), blob(1230, 420, 60, 36, 2)], bumpers: [[1180, 270, 16], [1290, 270, 16], [1160, 620, 17]],
+      gates: [{ a: [1040, 116], b: [1040, 224], period: 3, open: 0.45 }],
+      places: [{ name: 'chocolate_lid', x: 695, y: -72, scale: 3.4, table: true, r: 355 }],
     },
     {
-      name: 'Gate Crasher', par: 4, world: 0,
+      name: 'Gate Crasher', par: 4, world: 1,
       hint: 'Three locks. One perfect putt runs a green wave through all of them.',
       tee: [110, 330], cup: [1260, 610],
       // A key: a round bow with syrup in its eye, a long shaft with two collars, and two teeth.
-      fairway: shapes[23].fairway,
+      fairway: shapes[27].fairway,
       levels: [{ area: HUGE, z: 0 }, { area: upTo(845), z: 40 }, { area: rect(845, -900, 88, 3000), z: 40, to: 0, dir: 0 }],
-      water: shapes[23].water, bridges: [rect(178, 309, 204, 42)],
+      water: shapes[27].water, bridges: [rect(178, 309, 204, 42)],
       gates: [{ a: [600, 268], b: [600, 392], period: 3, open: 0.42, phase: 0 }, { a: [822, 268], b: [822, 392], period: 3, open: 0.42, phase: -0.14 }, { a: [1170, 268], b: [1170, 392], period: 3, open: 0.42, phase: -0.36 }],
       blocks: [[[1262, 262], [1346, 262], [1346, 346]]],
       tubes: [{ in: [300, 160], out: [1095, 500], dir: 270, depth: 34 }],
       posts: [[725, 268, 13], [965, 392, 13]], sand: [rect(1200, 440, 140, 60)], bumpers: [[420, 440, 17], [420, 220, 17]],
     },
     {
-      name: 'The Merry-Go-Round', par: 3, world: 0,
-      hint: 'Aim for where the cup is going to be.',
-      tee: [288, 300], cup: [612, 300],
-      // Scalloped all the way round, like the canopy.
-      fairway: [Array.from({ length: 120 }, (_, i) => { const a = (i / 120) * Math.PI * 2, r = 238 + 26 * Math.abs(Math.sin(a * 5 + Math.PI / 2)); return [500 + Math.cos(a) * r, 300 + Math.sin(a) * r] })],
-      ride: { x: 500, y: 300, r: 165, speed: 0.5, cup: { d: 112, a: 0 }, column: 26, riders: [50, 110, 180, 250, 310].map(a => ({ a, d: 145, r: 13 })) },
-    },
-
-    // ── The Chocolate Works ──
-    {
-      name: 'Box of Chocolates', par: 4, world: 1,
-      hint: 'Every chocolate has a different filling.',
-      tee: [170, 175], cup: [825, 415],
-      fairway: [lane(75, 65, 850, 470, 26)],
-      blocks: [
-        wall(287, 65, 287, 125), wall(287, 215, 287, 385), wall(287, 475, 287, 535),
-        wall(500, 65, 500, 195), wall(500, 285, 500, 330), wall(500, 420, 500, 535),
-        wall(713, 65, 713, 125), wall(713, 215, 713, 440),
-        wall(75, 300, 130, 300), wall(220, 300, 340, 300), wall(430, 300, 780, 300), wall(870, 300, 925, 300),
-      ],
-      bumpers: [[360, 235, 20], [430, 130, 20], [790, 350, 18]],
-      sand: [blob(180, 445, 70, 45, 2), rect(735, 490, 115, 45)],
-      discs: [{ x: 393, y: 418, r: 78, speed: 2 }],
-      springs: [{ x: 600, y: 185, r: 28, keep: true }],
-      rotors: [{ x: 606, y: 420, arms: 3, len: 66, w: 12, hub: 16, speed: 2.6 }],
-      belts: [{ area: rect(735, 110, 180, 120), dir: 90, v: 130 }],
+      name: 'Taffy Pull', par: 4, world: 1,
+      hint: 'Ride the taffy over the top, or slip between the hooks.',
+      tee: [130, 380], cup: [1300, 440],
+      // A wrapped sweet: two twisted ends and the taffy in the middle.
+      fairway: shapes[28].fairway,
+      levels: [{ area: HUGE, z: 0 }, { area: upTo(1010), z: 44 }, { area: rect(1010, -900, 110, 3000), z: 44, to: 0, dir: 0 }],
+      belts: [{ area: rect(440, 130, 500, 92), dir: 0, v: 160 }, { area: rect(440, 538, 520, 92), dir: 180, v: 120 }],
+      water: shapes[28].water,
+      rotors: [{ x: 610, y: 338, arms: 2, len: 54, w: 13, hub: 15, speed: 1 }, { x: 790, y: 422, arms: 2, len: 54, w: 13, hub: 15, speed: -1, phase: 0.35 }],
+      tubes: [{ in: [920, 584], out: [1200, 300], dir: 0, depth: 34 }],
+      bumpers: [[1210, 480, 16], [1250, 370, 16]], posts: [[420, 470, 13]],
     },
     {
       name: 'Triple Trampoline', par: 5, world: 1,
       hint: 'Up, up and over. Jelly climbs the steps, ramps go round.',
       tee: [130, 640], cup: [500, 175],
-      fairway: shapes[26].fairway,
+      fairway: shapes[29].fairway,
       levels: [{ area: HUGE, z: 0 }, { area: rect(840, -900, 900, 3000), z: 38, ledge: true }, { area: rect(-900, -900, 3000, 1180), z: 76, ledge: true },
         { area: rect(710, 654, 130, 200), z: 38, to: 0, dir: 180 }, { area: rect(1102, 280, 200, 130), z: 76, to: 38, dir: 90 }],
       blocks: [bar(710, 648, 846, 648, 16), bar(1096, 274, 1096, 410, 16), bar(380, 272, 640, 272, 16)],
-      water: shapes[26].water, bridges: [rect(656, 80, 124, 62)],
+      water: shapes[29].water, bridges: [rect(656, 80, 124, 62)],
       springs: [{ x: 740, y: 592, r: 40, keep: true }, { x: 960, y: 400, r: 38, keep: true }, { x: 850, y: 200, r: 34, keep: true }],
       posts: [[330, 590, 16], [500, 690, 14]], bumpers: [[1030, 560, 18]], sand: [blob(1040, 170, 50, 36, 3)],
     },
     {
-      name: 'The Candy Express', par: 3, world: 1,
-      hint: 'Look both ways before you cross.',
-      tee: [200, 440], cup: [600, 300],
-      fairway: [lane(65, 55, 870, 490, 240)],
-      trains: [{ track: { x: 540, y: 300, w: 300, h: 170, r: 150 }, count: 2, cars: 2, gap: 4, speed: 200 }],
-      solids: [{ poly: rect(70, 250, 128, 90), h: 60 }],
-      bumpers: [[550, 300, 16], [578, 250, 16], [578, 350, 16], [645, 268, 16], [645, 332, 16]],
-      posts: [[815, 105, 16], [815, 495, 16]],
-    },
-    {
-      name: 'Triple Truffle', par: 3, world: 1,
-      hint: 'Every truffle has a hole in the top. The last one is the cup.',
-      tee: [195, 300], cup: [620, 650],
-      // A heart shaped box of chocolates.
-      fairway: shapes[28].fairway,
-      levels: [{ area: HUGE, z: 0 }, { area: rect(-900, -900, 1460, 1340), z: 66, ledge: true }, { area: rect(660, -900, 1400, 1340), z: 30 }, { area: rect(560, -900, 100, 1340), z: 66, to: 30, dir: 0 }, { area: rect(660, 440, 1400, 100), z: 30, to: 0, dir: 90 }],
-      blocks: [bar(545, 440, 668, 440, 18), bar(660, 432, 660, 548, 18)],
-      mounds: [{ x: 400, y: 290, r0: 30, r1: 126, a: 250 }, { x: 860, y: 290, r0: 30, r1: 126, a: 250 }, { x: 620, y: 650, r0: 36, r1: 118, a: 190 }],
-      water: shapes[28].water,
-      tubes: [{ in: [400, 290], out: [700, 200], dir: 29.4, depth: 34 }, { in: [860, 290], out: [775, 607], dir: 164.5, depth: 34 }],
-      posts: [[500, 130, 15], [860, 480, 15]],
-    },
-    {
-      name: 'Pipe Dream', par: 3, world: 1,
-      hint: 'Five pipes down. One of them is mean.',
-      tee: [140, 300], cup: [860, 300],
-      fairway: [lane(70, 80, 250, 440, 40), lane(385, 80, 230, 190, 36), lane(385, 330, 230, 190, 36), lane(680, 140, 250, 320, 40)],
-      tubes: [
-        { in: [270, 130], out: [425, 225], dir: 0 },
-        { in: [270, 470], out: [425, 375], dir: 0 },
-        { in: [570, 125], out: [735, 210], dir: 20 },
-        { in: [570, 475], out: [735, 390], dir: 340 },
-        { in: [570, 375], out: [735, 300], dir: 0 },
-      ],
-      levels: [{ area: rect(-500, -500, 852, 1600), z: 42 }, { area: rect(648, -500, 1000, 1600), z: -42 }],
-      posts: [[205, 300, 24], [500, 175, 17], [500, 425, 17], [800, 300, 18]],
-    },
-    {
       name: 'Death by Chocolate', par: 5, world: 1,
-      hint: 'Loop, belt, gate, jelly. Deep breath.',
-      tee: [130, 475], cup: [850, 125],
-      fairway: [[[65, 540, 30], [840, 540], [935, 445], [935, 325], [840, 232], [205, 232], [205, 192], [935, 192, 40], [935, 58, 40], [160, 58], [65, 153], [65, 270], [160, 365], [800, 365], [800, 410], [65, 410, 30]]],
-      loops: [{ x: 420, y: 475, dir: 0, r: 54, w: 64 }],
-      blocks: [rect(355, 410, 130, 32), rect(355, 508, 130, 32)],
-      belts: [{ area: rect(520, 232, 170, 133), dir: 0, v: 130 }],
-      gates: [{ a: [330, 244], b: [330, 353], period: 2.4, open: 0.55 }],
-      springs: [{ x: 368, y: 92, r: 31 }, { x: 368, y: 158, r: 31 }],
-      water: [rect(408, 58, 92, 134)],
-      posts: [[720, 125, 18]],
+      hint: 'Between the eyes and down the nose. Or creep round by the cheek and wait for the teeth.',
+      tee: [110, 620], cup: [748, 868],
+      // A skull with a bone for a lane.
+      fairway: shapes[30].fairway,
+      levels: [{ area: HUGE, z: 0 }, { area: rect(-900, -900, 3000, 1520), z: 72 }, { area: rect(-900, -900, 1300, 3000), z: 72 }, { area: rect(400, 620, 1700, 100), z: 72, to: 0, dir: 90 }],
+      water: shapes[30].water,
+      tubes: [{ in: [860, 520], out: [700, 782], dir: 90, depth: 34 }],
+      // One tooth is shut for good, the other two open in turn.
+      blocks: [bar(676, 746, 784, 746, 18)],
+      gates: [{ a: [796, 746], b: [900, 746], period: 3.2, open: 0.4, phase: 0 }, { a: [922, 746], b: [1034, 746], period: 3.2, open: 0.4, phase: 0.5 }],
+      posts: [[911, 746, 11], [806, 880, 13], [330, 210, 14], [520, 235, 14]],
+      bumpers: [[602, 470, 16], [1118, 470, 16]], sand: [blob(860, 120, 90, 34, 3)],
+      sliders: [{ from: [830, 440], to: [890, 440], half: [0, 0], r: 17, period: 1.8 }],
     },
 
-    // ── Frostbite Pop ──
+    // ── Frostbite Pop, sour ──
     {
-      name: 'Curling Club', par: 3, world: 2,
-      hint: 'Curl round the stones, or knock them out of the way.',
-      tee: [130, 300], cup: [770, 300],
-      fairway: [lane(70, 170, 860, 260, 126)],
-      ice: [[[210, 170], ...arc(804, 296, 126, 270, 360, 10), ...arc(804, 304, 126, 0, 90, 10), [210, 430]]],
-      // Six round the cup and three on guard.
-      stones: [...[180, 240, 300, 0, 60, 120].map(a => [Math.round(770 + 62 * Math.cos(a * Math.PI / 180)), Math.round(300 + 62 * Math.sin(a * Math.PI / 180))]), [640, 245], [625, 300], [640, 355]].map(([x, y]) => ({ x, y, r: 20 })),
+      name: 'Avalanche', par: 5, world: 2,
+      hint: 'Climb the mountain, shelf by shelf. Or catch the ski tow.',
+      tee: [1080, 800], cup: [660, 110],
+      fairway: shapes[31].fairway,
+      levels: [{ area: HUGE, z: 0 }, { area: rect(-900, 615, 3000, 115), z: 40, to: 0, dir: 90 }, { area: rect(-900, -900, 3000, 1515), z: 40 }, { area: rect(-900, 400, 3000, 115), z: 80, to: 40, dir: 90 }, { area: rect(-900, -900, 3000, 1300), z: 80 }, { area: rect(-900, 185, 3000, 115), z: 120, to: 80, dir: 90 }, { area: rect(-900, -900, 3000, 1085), z: 120 }],
+      // The tow runs from the foot to the third shelf. Snow banks close every shelf but for one gap, now left, now right.
+      belts: [{ area: rect(476, 330, 50, 420), dir: 270, v: 170 }],
+      blocks: [bar(252, 614, 468, 614, 22), bar(534, 614, 966, 614, 22), bar(534, 400, 926, 400, 22)],
+      sliders: [{ from: [320, 565], to: [960, 565], half: [0, 0], r: 24, period: 4, look: 'snowball' }, { from: [640, 470], to: [320, 470], half: [0, 0], r: 20, period: 3, look: 'snowball' }, { from: [820, 372], to: [600, 372], half: [0, 0], r: 22, period: 3.6, look: 'snowball' }, { from: [560, 242], to: [760, 242], half: [0, 0], r: 22, period: 2.2, look: 'snowball' }],
+      posts: [[760, 790, 15], [620, 760, 15], [300, 790, 15], [660, 160, 13]], ice: shapes[31].ice,
     },
     {
-      name: 'Figure Skater', par: 3, world: 2,
+      name: 'Figure Skater', par: 5, world: 2,
       hint: 'Skate the eight, or cut across the stage.',
-      tee: [150, 380], cup: [1210, 380],
+      tee: [150, 380], cup: [1150, 540],
       fairway: shapes[32].fairway,
       levels: [{ area: HUGE, z: 0 }, { area: upTo(620), z: 42 }, { area: rect(620, -900, 120, 3000), z: 42, to: 0, dir: 0 }],
       ice: shapes[32].ice,
       water: shapes[32].water,
       bridges: [rect(205, 352, 84, 56), rect(491, 352, 84, 56), rect(785, 352, 84, 56), rect(1071, 352, 84, 56)],
-      discs: [{ x: 390, y: 380, r: 108, speed: 1.8 }, { x: 970, y: 380, r: 108, speed: -1.8 }],
-      sliders: [{ from: [650, 290], to: [650, 430], half: [0, 0], r: 15, period: 2.6 }, { from: [712, 470], to: [712, 330], half: [0, 0], r: 15, period: 2.6 }],
-      tubes: [{ in: [440, 142], out: [872, 612], dir: 20, depth: 34 }],
-      posts: [[300, 600, 14], [970, 610, 14], [900, 150, 14]],
+      discs: [{ x: 390, y: 380, r: 108, speed: 2.1 }, { x: 970, y: 380, r: 108, speed: -2.1 }],
+      sliders: [{ from: [650, 290], to: [650, 430], half: [0, 0], r: 16, period: 2.2 }, { from: [712, 470], to: [712, 330], half: [0, 0], r: 16, period: 2.2 }, { from: [970, 110], to: [970, 190], half: [0, 0], r: 17, period: 1.8 }, { from: [970, 650], to: [970, 570], half: [0, 0], r: 17, period: 1.8 }],
+      tubes: [{ in: [440, 142], out: [850, 172], dir: 8, depth: 34 }],
+      posts: [[300, 600, 14], [1040, 130, 14], [1210, 300, 14]], bumpers: [[1080, 610, 14]],
     },
     {
-      name: 'Avalanche', par: 4, world: 2,
-      hint: 'Climb the mountain, shelf by shelf. Or catch the ski tow.',
-      tee: [1080, 800], cup: [660, 110],
+      name: 'Curling Club', par: 5, world: 2,
+      hint: 'Two sheets of ice. Knock the guard off the hole and slide right into the house.',
+      tee: [140, 220], cup: [270, 630],
       fairway: shapes[33].fairway,
-      levels: [{ area: HUGE, z: 0 }, { area: rect(-900, 615, 3000, 115), z: 40, to: 0, dir: 90 }, { area: rect(-900, -900, 3000, 1515), z: 40 }, { area: rect(-900, 400, 3000, 115), z: 80, to: 40, dir: 90 }, { area: rect(-900, -900, 3000, 1300), z: 80 }, { area: rect(-900, 185, 3000, 115), z: 120, to: 80, dir: 90 }, { area: rect(-900, -900, 3000, 1085), z: 120 }],
-      // The tow runs from the foot to the third shelf. Snow banks close every shelf but for one gap, now left, now right.
-      belts: [{ area: rect(470, 330, 62, 420), dir: 270, v: 170 }],
-      blocks: [bar(252, 614, 462, 614, 22), bar(540, 614, 950, 614, 22), bar(540, 400, 912, 400, 22)],
-      sliders: [{ from: [320, 565], to: [960, 565], half: [0, 0], r: 24, period: 5.2, look: 'snowball' }, { from: [820, 350], to: [440, 350], half: [0, 0], r: 22, period: 4, look: 'snowball' }, { from: [560, 242], to: [760, 242], half: [0, 0], r: 18, period: 2.8, look: 'snowball' }],
-      posts: [[760, 790, 15], [620, 760, 15], [300, 790, 15]], ice: shapes[33].ice,
+      levels: [{ area: HUGE, z: 0 }, { area: rect(-900, -900, 3000, 1240), z: 46 }, { area: rect(-900, -900, 1900, 1286), z: 46 }, { area: rect(1000, 340, 800, 150), z: 46, to: 0, dir: 90 }],
+      ice: shapes[33].ice,
+      tubes: [{ in: [860, 250], out: [760, 572], dir: 145, depth: 34 }],
+      water: shapes[33].water,
+      stones: [...[0, 60, 120, 180, 240, 300].map(a => [Math.round(270 + 66 * Math.cos((a * Math.PI) / 180)), Math.round(630 + 66 * Math.sin((a * Math.PI) / 180))]), [800, 246], [430, 590], [430, 670]].map(([x, y]) => ({ x, y, r: 20 })),
+      sliders: [{ from: [560, 150], to: [560, 290], half: [0, 0], r: 16, period: 2.6 }, { from: [860, 700], to: [860, 560], half: [0, 0], r: 16, period: 2.4 }],
+      posts: [[1170, 420, 15]], sand: [blob(1190, 640, 56, 36, 2)],
     },
     {
-      name: 'Plinko Peak', par: 3, world: 2,
-      hint: 'Let go at the top and watch it tumble.',
-      tee: [140, 300], cup: [865, 208],
-      fairway: [[[75, 205, 60], [230, 205, 30], [560, 65, 40], [925, 65, 30], [925, 535, 30], [560, 535, 40], [230, 395, 30], [75, 395, 60]]],
-      levels: [{ area: rect(-500, -500, 720, 1600), z: 80 }, { area: rect(220, -500, 500, 1600), z: 80, to: 0, dir: 0 }],
-      blocks: [162, 254, 346, 438].map(y => bar(790, y, 925, y, 18)),
-      // Five rows of pegs, wherever the mountain is wide enough.
-      posts: [0, 1, 2, 3, 4].flatMap(c => Array.from({ length: c % 2 ? 4 : 5 }, (_, r) => [285 + c * 92, (c % 2 ? 162 : 116) + r * 92, 13]))
-        .filter(([x, y]) => Math.abs(y - 300) < 67 + (Math.min(x, 560) - 230) * 0.424),
-      sand: [rect(800, 356, 125, 72)],
-      springs: [{ x: 870, y: 487, r: 26, keep: true }],
-      water: [blob(880, 112, 34, 26, 3)],
+      name: 'Plinko Peak', par: 5, world: 2,
+      hint: 'Hug the edge for the ski run. The middle pays, between two pools.',
+      tee: [120, 660], cup: [1270, 400],
+      fairway: shapes[34].fairway,
+      levels: [{ area: HUGE, z: 0 }, { area: upTo(1000), z: 42 }, { area: rect(1000, -900, 110, 3000), z: 42, to: 0, dir: 0 }, { area: upTo(280), z: 136 }, { area: rect(280, -900, 540, 3000), z: 136, to: 42, dir: 0 }],
+      blocks: [bar(830, 220, 960, 220, 16), bar(830, 340, 960, 340, 16), bar(830, 460, 960, 460, 16), bar(830, 580, 960, 580, 16)],
+      water: shapes[34].water,
+      tubes: [{ in: [915, 400], out: [1190, 622], dir: 275, depth: 34 }],
+      mounds: [{ x: 1270, y: 400, r0: 28, r1: 98, a: 290 }],
+      gates: [{ a: [964, 98], b: [964, 214], period: 3.2, open: 0.34 }, { a: [964, 586], b: [964, 702], period: 3.2, open: 0.34, phase: 0.5 }],
+      sliders: [{ from: [1232, 262], to: [1312, 262], half: [0, 0], r: 14, period: 2.2 }, { from: [1312, 540], to: [1232, 540], half: [0, 0], r: 14, period: 2.2 }],
+      posts: [0, 1, 2, 3, 4].flatMap(c => Array.from({ length: 7 }, (_, r) => [370 + c * 92, 400 + (r - 3) * 92 + (c % 2 ? 46 : 0), 13])).filter(([x, y]) => Math.abs(y - 400) < Math.min(260, 74 + (x - 250) * 0.6)).concat([[1165, 400, 14], [1150, 300, 13], [1150, 500, 13]]),
+      sand: [blob(1130, 160, 50, 34, 2), blob(1130, 645, 50, 34, 3)],
     },
     {
-      name: 'Gingerbread Village', par: 3, world: 2,
-      hint: 'Three mills: slow, middling and fast. The fast one knows a short cut.',
-      tee: [140, 300], cup: [860, 455],
-      fairway: [[[65, 215, 40], [250, 65, 40], [830, 65, 40], [935, 190, 40], [935, 535, 60], [250, 535, 40], [65, 385, 40]]],
-      ...mills([145, 300, 455].map((y, i) => ({ x: 420, y, deep: 130, half: 32, wide: 74, h: 70, sail: 10, hub: 76, len: 72, w: 20, speed: [0.8, 1.15, 1.7][i], phase: i * 0.4 }))),
-      blocks: [bar(550, 222, 770, 222, 16), bar(550, 378, 770, 378, 16)],
-      sand: [blob(660, 145, 70, 40, 3)],
-      ice: [rect(550, 232, 220, 136)],
-      bumpers: [[850, 300, 24], [800, 425, 18], [800, 488, 18], [888, 408, 18]],
-      posts: [[285, 210, 16], [285, 390, 16]],
+      name: 'Gingerbread Village', par: 5, world: 2,
+      hint: 'Slow door, long street. Fast door, and a pipe that skips the last mill.',
+      tee: [120, 400], cup: [960, 850],
+      fairway: shapes[35].fairway,
+      levels: [{ area: HUGE, z: 0 }, { area: upTo(900), z: 48 }, { area: rect(900, -900, 110, 3000), z: 48, to: 0, dir: 0 }, { area: [[886, 737], [1200, 532], [1200, 1400], [500, 1400], [500, 989]], z: 0 }],
+      ...merge(house(430, 160, 1.1, 0, '#e8294f'), house(430, 400, 1.6, 0.4, '#24c26a'), house(430, 640, 2.4, 0.8, '#a24dff'), house(1270, 490, 1.6, 0.2, '#ffc83d', 90)),
+      blocks: [bar(495, 230, 495, 330, 24), bar(495, 470, 495, 570, 24), bar(495, 60, 495, 92, 24), bar(495, 708, 495, 740, 24)],
+      tubes: [{ in: [700, 640], out: [1190, 800], dir: 45, depth: 34 }],
+      water: shapes[35].water, bridges: [rect(702, 379, 90, 42)],
+      ice: shapes[35].ice, sand: [blob(1080, 165, 64, 36, 2)],
+      sliders: [{ from: [860, 362], to: [860, 438], half: [0, 0], r: 15, period: 2 }],
+      posts: [[800, 160, 14], [1050, 822, 12]],
     },
     {
-      name: 'Candy Castle', par: 5, world: 2,
-      hint: 'Wait for the drawbridge, or climb into the cannon.',
-      tee: [140, 140], cup: [745, 300],
-      fairway: [lane(65, 55, 870, 490, 44)],
-      water: [rect(360, 85, 70, 430), rect(360, 85, 530, 60), rect(360, 455, 530, 60)],
-      blocks: [
-        bar(446, 160, 446, 250, 28), bar(446, 350, 446, 440, 28), bar(446, 160, 876, 160, 28), bar(446, 440, 876, 440, 28), bar(876, 160, 876, 440, 28),
-        strip(arc(745, 300, 84, 215, 505, 30), 18),
-      ],
-      solids: [...[[446, 160], [446, 440], [876, 160], [876, 440]].map(p => ({ poly: circle(...p, 40), h: 100 })), gun.carriage],
-      drawbridges: [{ area: rect(352, 262, 94, 76), dir: 0, period: 7, open: 0.5 }],
-      cannons: gun.cannons,
-      rotors: [{ x: 560, y: 300, arms: 2, len: 80, w: 13, hub: 16, speed: 1.6 }],
-      bumpers: [[640, 240, 14], [640, 360, 14]],
-      sand: [blob(230, 300, 60, 40, 3)],
+      name: 'Candy Castle', par: 6, world: 2,
+      hint: 'Storm the drawbridge, crawl in by the drain, or load yourself into the cannon.',
+      tee: [120, 130], cup: [1170, 440],
+      fairway: shapes[36].fairway,
+      levels: [{ area: HUGE, z: 0 }, { area: upTo(300), z: 42 }, { area: rect(300, -900, 120, 3000), z: 42, to: 0, dir: 0 }, { area: [[830, 200], [1280, 200], [1280, 680], [950, 680], [950, 576], [830, 576]], z: 44, ledge: true }, { area: rect(830, 584, 120, 84), z: 0, to: 44, dir: 0 }],
+      // The moat, all the way round.
+      water: shapes[36].water,
+      blocks: [bar(576, 200, 576, 390, 28), bar(576, 490, 576, 680, 28), bar(576, 200, 1290, 200, 28), bar(576, 680, 1290, 680, 28), bar(1290, 200, 1290, 680, 28), bar(822, 576, 958, 576, 16), bar(576, 540, 744, 540, 16), bar(20, 430, 262, 430, 18)],
+      gates: [{ a: [832, 584], b: [832, 668], period: 3.4, open: 0.36 }],
+      cannons: gun.cannons, solids: [gun.carriage, ...TOWERS.map(p => ({ poly: circle(...p, 40), h: 100 }))],
+      drawbridges: [{ area: rect(482, 402, 94, 76), dir: 0, period: 7, open: 0.45 }],
+      tubes: [{ in: [104, 356], out: [660, 262], dir: 0, depth: 34 }],
+      rotors: [{ x: 706, y: 440, arms: 2, len: 80, w: 13, hub: 16, speed: 1.7 }],
+      sand: [circle(1080, 470, 44)], bumpers: [[1200, 520, 14], [1200, 360, 14]], posts: [[440, 300, 15]],
+      places: [...TOWERS.map(([x, y], n) => ({ name: 'castle_tower', x, y, tint: ['#e8294f', '#5cc8f2', '#ffc83d', '#a24dff'][n] })), { name: 'castle_gate', x: 576, y: 440, cover: [-40, -50, 40, 50] }],
     },
 
   ]

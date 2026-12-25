@@ -1116,7 +1116,7 @@ def unit(a):
 
 
 def snowball():
-    """The rolling snowballs of hole 33: origin in the middle, radius 24. Packed sugar snow that has picked up sweets on its way
+    """The rolling snowballs of hole 31: origin in the middle, radius 24. Packed sugar snow that has picked up sweets on its way
     down, so that you can see it roll. Nothing sticks out more than 0.6 beyond what the ball hits."""
     R = .24
     V, F, UV = cube_grid(26)

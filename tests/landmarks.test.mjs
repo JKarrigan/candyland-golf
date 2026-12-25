@@ -318,9 +318,9 @@ test('the bear swallows a ball that rolls in at his mouth, and spits it into the
 
 // ── All of them ──
 
-test('no putt on a landmark hole or in the Sweet 18 gets stuck, and none leaves a course it should not', () => {
-  for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 24, 27, 31, 34, 35, 36]) {
-    const def = HOLES[n - 1], c = P.compile(def)
+test('no putt gets stuck, and none leaves a course it should not', () => {
+  for (const def of HOLES) {
+    const c = P.compile(def)
     for (let i = 0; i < 60; i++) {
       const t = i * 0.37, sim = P.createSim(c, t)
       P.putt(sim, i * 2.39996, 0.2 + ((i * 7) % 17) / 20)

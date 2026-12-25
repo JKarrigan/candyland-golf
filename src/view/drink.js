@@ -15,6 +15,18 @@ export function banks(course) {
   const w = Math.ceil((x1 - x0) / cell), h = Math.ceil((y1 - y0) / cell)
   const data = new Uint16Array(w * h * 2)
   const edges = polys => polys.flatMap(p => p.map((a, i) => { const b = p[(i + 1) % p.length]; return [a[0], a[1], b[0] - a[0], b[1] - a[1]] })).filter(e => e[2] || e[3])
+  // Where two pools run into each other there is no bank between them.
+  const open = (list, polys) => polys.length < 2 ? list : list.flatMap(([x, y, ex, ey]) => {
+    const l = Math.hypot(ex, ey), n = Math.ceil(l / 4), out = []
+    let from = -1
+    for (let k = 0; k <= n; k++) {
+      const t = (k + 0.5) / n, mx = x + ex * t, my = y + ey * t, nx = (ey / l) * 1.5, ny = (-ex / l) * 1.5
+      const bank = k < n && !(P.inAny(polys, mx + nx, my + ny) && P.inAny(polys, mx - nx, my - ny))
+      if (bank && from < 0) from = k
+      if (!bank && from >= 0) { out.push([x + (ex * from) / n, y + (ey * from) / n, (ex * (k - from)) / n, (ey * (k - from)) / n]); from = -1 }
+    }
+    return out
+  })
   const near = (list, x, y) => {
     let d = 1e18
     for (const [ax, ay, ex, ey] of list) {
@@ -27,7 +39,7 @@ export function banks(course) {
     }
     return Math.sqrt(d)
   }
-  const rim = edges(course.fairway), shore = edges(course.water)
+  const rim = edges(course.fairway), shore = open(edges(course.water), course.water)
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const x = x0 + (i + 0.5) * cell, y = y0 + (j + 0.5) * cell
     const inside = P.inAny(course.fairway, x, y)

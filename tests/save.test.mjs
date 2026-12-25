@@ -4,7 +4,8 @@ import { HOLES } from './solver.mjs'
 import { isRecord, shelve } from '../src/save.js'
 
 const SWEET = [4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18].map(n => n - 1)
-const SOUR = [19, 21, 22, 23, 26, 28, 32, 33].map(n => n - 1)
+const CLIMB = Array.from({ length: 17 }, (_, i) => i + 19)
+const SOUR = [18, ...CLIMB]
 const GONE = [...new Set([...[3, 6, 7, 11, 12, 15, 20, 24, 25, 27, 31, 34, 35, 36].map(n => n - 1), ...SWEET, ...SOUR])].sort((a, b) => a - b)
 const done = HOLES.map(h => ({ ...h, draft: undefined }))
 const saved = () => ({
@@ -49,6 +50,14 @@ test('a save from the new Sweet 18 keeps all of that course', () => {
   assert.equal(shelve(s, done), true)
   assert.deepEqual(Object.keys(s.before[3].holeBest).map(Number), SOUR)
   assert.deepEqual([s.best, s.before[3].best], [{ sweet: old.best.sweet }, { sour: old.best.sour }])
+})
+
+test('a save from before the Sour 18 was put in order keeps the one hole that stayed', () => {
+  const s = { ...saved(), layout: 4 }, old = saved()
+  assert.equal(shelve(s, done), true)
+  assert.deepEqual(Object.keys(s.before[4].holeBest).map(Number), CLIMB)
+  assert.equal(s.holeBest[18], old.holeBest[18])
+  assert.deepEqual([s.best, s.before[4].best], [{ sweet: old.best.sweet }, { sour: old.best.sour }])
 })
 
 test('that happens only once, also after a reload', () => {

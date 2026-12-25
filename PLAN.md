@@ -129,7 +129,7 @@ Board units. `t` is the time of the simulation; everything that moves is a pure 
 | `hidden: true` on a boost | Not drawn. Keeps a ball from stopping inside a building | |
 | `look` on a bumper, gate, slider or rotor | Which piece to draw instead of the usual one | |
 
-`places: [{ name, x, y, dir, as, cover, … }]` on a hole says which big sweets stand where. `hidden: true` on a cannon: not drawn, and its shot is a `spit` (the bear). `round: [x, y, r0, r1]` on a ledge level: it is a ring, for the baker. The winding fairways of the Sweet 18 are drawn in `tools/outlines.mjs`, which writes `src/game/outlines.js`.
+`places: [{ name, x, y, dir, as, cover, … }]` on a hole says which big sweets stand where. `hidden: true` on a cannon: not drawn, and its shot is a `spit` (the bear). `round: [x, y, r0, r1]` on a ledge level: it is a ring, for the baker; `cut`: the outline of a ramp that leads up through it, so that its sides become cake. The winding fairways of the Sweet 18 are drawn in `tools/outlines.mjs`, which writes `src/game/outlines.js`.
 
 New events: `sail`, `ledge`, `liftIn`, `liftOut`, `train`, `stone`, `bridge`, `cannonIn`, `cannonFire`, `gulp` (through the bear's mouth), `burp` (out at its back), `spit` (thrown by the bear). All with `x, y, v`.
 
@@ -145,14 +145,13 @@ The rules owner may move posts, sand, bumpers and tune speeds, pushes, phases an
 | 11 The Cocoa Water Mill | Wheel and `wheel_house` (670, 123) keep the size and place of the first version; the course grew to the right of them |
 | 12 Hungry Gummy Bear | Bear at (560, 300), r 112, turned -40 degrees so that he looks down the lane at the tee: two `solids` (h 100) with a passage 52 wide between them, a gate with `look: 'mouth'`, and inside a cannon with `hidden: true` that spits the ball towards the cup |
 | 15 The Cuckoo Clock | The house-shaped outline as drafted. Hands: rotors at (500, 310), len 158 w 14 and len 100 w 20, `look: 'hand'`; hub 20. Pendulum bob: slider `look: 'bob'`, r 18, (400, 522) to (600, 522) |
-| 20 Lollipop Swirl | As drafted |
-| 24 The Merry-Go-Round | Scalloped outline as drafted. `ride` at (500, 300), r 165, cup d 112 a 0, column 26, horses r 13 at d 145, a 50, 110, 180, 250, 310 degrees. Speed about 0.35 |
-| 25 Box of Chocolates | As drafted |
-| 27 The Candy Express | Oval outline as drafted. Track centre (540, 300), w 300, h 170, r 150. Two trains of an engine and two cars. Station `solid` x 70 to 198, y 250 to 340, h 60 |
-| 31 Curling Club | Outline as drafted. Stones r 20. Target rings r 100, 66, 32 round the cup, only drawn |
-| 34 Plinko Peak | As drafted: 80 high on the left, falling evenly between x 220 and 720 |
-| 35 Gingerbread Village | House fronts at x 420, depth 130, centred on y 145, 300, 455, each 148 wide, passage 64 wide; `solids` h 70. Sails at (410, y), hub 76, len 72, w 20. Speeds slow, medium, fast from top to bottom. Hidden boosts through the passages |
-| 36 Candy Castle | Moat, walls (blocks) as drafted. Towers: `solids` r 40, h 100 at (446, 160), (446, 440), (876, 160), (876, 440). Gate in the wall at x 446, y 250 to 350. Drawbridge area x 352 to 446, y 262 to 338, dir 0. Cannon basket (200, 450), r 24, barrel towards `to` |
+| 24 The Merry-Go-Round | `ride` at (760, 400), r 165, cup d 112 a 0, column 26, horses r 13 at d 145, a 50, 110, 180, 250, 310 degrees. Speed 0.52 |
+| 26 Box of Chocolates | The lid (`chocolate_lid`, scale 3.4) leans behind the box, named in the hole's own `places` |
+| 22 The Candy Express | Track centre (590, 380), w 300, h 170, r 150. Three trains of an engine and two cars. Station `solid` x 88 to 216, y 196 to 286, h 60 |
+| 33 Curling Club | Stones r 20. Target rings r 100, 66, 32 round the cup, only drawn |
+| 34 Plinko Peak | Slope from 136 down to 42 between x 280 and 820, then a ramp to 0 |
+| 35 Gingerbread Village | Four houses as `house(x, y, …)` in `holes.js` makes them: 130 deep, 148 wide, passage 64 wide, `solids` h 70, sail hub 76, len 72, w 20. The fourth is turned by 90 degrees |
+| 36 Candy Castle | Towers: `solids` r 40, h 100 at (576, 200), (576, 680), (1290, 200), (1290, 680). Gate in the wall at x 576, y 390 to 490. Drawbridge x 482 to 576, y 402 to 478, dir 0. Cannon basket (186, 706), r 24 |
 
 ## New pieces (`public/models/pieces/`)
 
@@ -161,7 +160,7 @@ Self-contained like the others. Unless noted: origin on the turf at the point na
 | Piece | Origin | What |
 |---|---|---|
 | `mill_house_0` | middle of the front, turf | Hole 6. Gingerbread windmill, footprint x 0 to 160, y ±76, arched passage ±34 wide and at least 34 high right through. Iced roof with gumdrops, sugar-glass windows glowing warm, candy canes by the door. Axle end at x -4, height 104 |
-| `mill_house_2` | same | Hole 35, three times, roof in `tint`. Footprint x 0 to 130, y ±74, passage ±32, axle at 76. Snow on the roof and sills |
+| `mill_house_2` | same | Hole 35, four times, roof in `tint`. Footprint x 0 to 130, y ±74, passage ±32, axle at 76. Snow on the roof and sills |
 | `sail_100`, `sail_72` | axle | Four blades in the y-z plane, turning about x: a candy-cane spar with a wafer lattice, w 24 and 20, 6 thick, a peppermint on the axle |
 | `water_wheel` | axle | Hole 11. In the x-z plane, turning about y. Six wafer buckets whose floor carries a ball with its centre at r 96, liquorice spokes, 54 wide |
 | `wheel_house` | middle of the floor | 120 x 62, 80 high. Gingerbread house for the wheel |
@@ -169,7 +168,7 @@ Self-contained like the others. Unless noted: origin on the turf at the point na
 | `clock_hand_158`, `clock_hand_100`, `clock_hub`, `clock_bob` | pivot; bob: centre | Hole 15. Hands along +x lying just over the turf, 14 high, chocolate and candy cane. Hub r 20 fits both. Bob r 18, a big caramel coin |
 | `cuckoo` | middle of the back, turf | A little house, about 90 wide, that stands behind the roof peak facing the player (+x is out of its door). Node `bird` slides out 34 along +x |
 | `carousel` | centre | Hole 24. Node `floor` (turns: r 165 with the height profile of `disc`, a round hole r 17 at d 112, a 0, five gingerbread horses on canes at the places in the table), node `cup` (rides in that hole, like the course's cup, 29 deep), `column` (fixed, r 26), `top_canopy` (striped, scalloped, r 100, starts 85 above the turf) |
-| `train_engine`, `train_car` | centre, turf | Hole 27. Facing +x. 62 and 54 long, 38 wide, 44 high. Car body `tint`, loaded with sweets. Wheels are nodes `wheel_...` |
+| `train_engine`, `train_car` | centre, turf | Hole 22. Facing +x. 62 and 54 long, 38 wide, 44 high. Car body `tint`, loaded with sweets. Wheels are nodes `wheel_...` |
 | `train_track` | track centre | The whole track, sunk into the turf so that nothing is higher than 0.6 |
 | `station` | middle of the floor | 128 x 90, 60 high |
 | `curling_stone` | centre | r 20, 20 high: sugar-granite, handle in `tint` |
@@ -181,7 +180,7 @@ Self-contained like the others. Unless noted: origin on the turf at the point na
 | `choco_fall` | fountain centre | Curtains of chocolate from r 173, 27 high, down to the turf, over the angles of both pools (24 to 56 and 304 to 324 degrees, clockwise on the drawing). Material name `drink_fall` |
 | `fondue_fountain` | centre, on the top tier | Hole 7. Basin r 30 and 22 high, two bells of flowing chocolate (`drink_fall`), 95 high, node `top_fountain` above 30 |
 | `gumball` | centre | r 100 units, scaled like the bumper, glossy, `tint` |
-| `gumball_machine`, `candy_bow`, `chocolate_lid` | base | Decoration beside holes 3, 20 (a ribbon round the stick, at the neck) and 25 (the lid, leaning behind the box). At most 220 wide |
+| `gumball_machine`, `candy_bow`, `chocolate_lid` | base | Decoration beside holes 3, 20 (a ribbon round the stick, at the neck) and 26 (the lid, leaning behind the box). At most 220 wide |
 
 ## Course meshes
 
@@ -207,3 +206,17 @@ The plain rectangles of the Sour 18 (19, 21, 22, 23, 26, 28, 32, 33) were redesi
 - `look: 'snowball'` on a slider (33): piece `snowball`, r 24, origin in its middle, scaled by `r / 24`; the game rolls it as far as it moves.
 - A belt may run over slopes (33), a tube may start in the top of a mound (28), a spring may throw a ball up a ledge of about 40 (26).
 - `LAYOUT` 4 in `src/save.js` puts bests on the old eight and the Sour course record aside.
+
+# Fifth part: the Sour 18 as one climb
+
+**Status: built, 24 December 2026.**
+
+Ten Sour holes were drawn anew, two were made harder (Avalanche, Figure Skater), and all of them put in a new order: each table teaches its tricks one by one, and its last hole asks for all of them. The user approved the drawings in `designs/new-sour2.html` (layouts: `designs/sour2.mjs`, routes: `designs/sour2-routes.mjs`). The Sour 18 is par 76, from 3 up to 6.
+
+- The numbers in the fourth part are the old ones: 21, 22, 23, 26, 28, 32, 33 are now 25, 28, 27, 29, 21, 32, 31.
+- `src/game/holes.js` is what counts. It differs from the drawings where the finished cake asked for it: on Pipe Dream the middle cloud is upside down, because pipes cannot cross under a cake; the pipes of 30, 32, 33 and 34 come out of a wall or over a rail and no longer out of the middle of the turf; the snowball on the third shelf of 31 rolls less far, because it could bat a ball about for half a minute.
+- Every hole has a way that is always open and one that can cost a stroke, and the second is worth it. Check both with a shaky player before moving an obstacle: one post more or less is worth up to three strokes.
+- A ball that lands on a wall or a roof rolls off over the nearest side.
+- `BENDS` in `blender/course.py` holds the bends of pipes that must turn back sharply (`build/bend_try.py`), and of the one on 23 that has to dive under the middle cloud. `build/pokes.py` tells whether a pipe comes up through the turf on its way.
+- Levels: keep the border of a level at least 45 from the side of a cake that stands on another height, or the cake's side opens up (33, 35). Water areas that touch are drawn as one pool; arrows only show where a ramp really tilts.
+- `LAYOUT` 5 in `src/save.js` puts bests on holes 20 to 36 and the Sour course record aside: those numbers are other holes now.

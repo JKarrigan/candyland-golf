@@ -1,5 +1,5 @@
 /*
- * What stands on the table round the fourteen landmark holes. Plain Node, no Blender:
+ * What stands on the table round the landmark holes. Plain Node, no Blender:
  *   node blender/layout_landmarks.mjs              checks and prints, writes nothing
  *   node blender/layout_landmarks.mjs --write      also rewrites exactly these entries of layout.json
  *   ... --plan file.svg                            draws the plans
@@ -52,45 +52,42 @@ const STORY = {
     ['fir_big', -150, -190, 0, 1.25], ['fir_big', 1150, -190, 40, 1.25], ['fir_small', 250, -330, 0, 1.25], ['fir_small', 760, -340, 80, 1.25], ['fir_small', -110, 60, 0, 0.95], ['snowman', 1110, 90, -20, 0.85],
     ['mochi', 0, 330, 20, 0.95], ['blueberries', 30, 480, 0, 0.85], ['gingerbread_man', -120, 440, 24, 0.75], ['macarons', 1010, 330, -20, 0.9], ['gingerbread_man', 1120, 450, -24, 0.8], ['mochi', 990, 500, 0, 0.85],
     ['blueberries', 250, 700, 0, 0.7], ['mochi', 380, 715, 60, 0.75], ['macarons', 780, 710, 160, 0.65]],
-  // A family portrait: the big lollipop lies on the table and its little ones line up along the stick, smallest first.
-  20: [['lolly_small', 75, 120, 0, 0.7], ['lolly_small', 165, 85, 6, 0.95], ['lolly_rainbow', 265, 20, 6, 0.85], ['lolly_big', 210, -170, 8, 0.95], ['gumdrop_yellow', 20, 30, 0, 0.75],
-    ['gumdrop_red', 560, -130, 0, 1.5], ['gumdrop_green', 690, -135, 0, 1.3], ['gumdrop_purple', 625, -235, 0, 1.4], ['gumdrop_yellow', 800, -80, 0, 1.2], ['jelly_beans', 440, -150, 10, 1.0],
-    ['cupcake_lilac', 970, -90, -12, 1.1], ['candy_cane', 1120, -90, 184, 1.2], ['cupcake_cherry', 1110, 110, -20, 0.95], ['marshmallows', -80, -150, 10, 1.1], ['macaron_stack', -190, 0, 0, 1.0],
-    ['meringue', -60, 190, 0, 0.95], ['mint_pile', -120, 330, 20, 0.9], ['gumdrop_red', 10, 480, 0, 0.85], ['meringue', 110, 540, 0, 0.8], ['meringue', 990, 310, 0, 0.95], ['gumdrop_green', 1000, 440, 0, 0.95], ['jelly_beans', 950, 580, 30, 0.8],
-    ['gumdrop_purple', 370, 640, 0, 0.75], ['gumdrop_yellow', 450, 690, 0, 0.62], ['mint_pile', 740, 690, 0, 0.72]],
+  // A family portrait: the big lollipop lies on the table and its little ones stand along the stick.
+  20: [['lolly_small', 49, 181, 0, 0.7], ['lolly_small', 170, 135, 6, 0.95], ['lolly_rainbow', 307, 63, 6, 0.85], ['lolly_big', 231, -127, 8, 0.95], ['gumdrop_yellow', -6, 73, 0, 0.75], ['gumdrop_red', 709, -87, 0, 1.5], ['gumdrop_green', 887, -92, 0, 1.3], ['gumdrop_purple', 798, -192, 0, 1.4],
+    ['gumdrop_yellow', 1037, -37, 0, 1.2], ['jelly_beans', 545, -107, 10, 1], ['cupcake_lilac', 1227, -47, -12, 1.1], ['candy_cane', 1377, -47, 184, 1.2], ['cupcake_cherry', 1367, 168, -20, 0.95], ['marshmallows', -106, -107, 10, 1.1], ['macaron_stack', -216, 43, 0, 1], ['meringue', -86, 274, 0, 0.95],
+    ['mint_pile', -146, 460, 20, 0.9], ['gumdrop_red', -16, 659, 0, 0.85], ['meringue', 95, 737, 0, 0.8], ['meringue', 1247, 433, 0, 0.95], ['gumdrop_green', 1257, 606, 0, 0.95], ['jelly_beans', 1207, 777, 30, 0.8], ['gumdrop_purple', 450, 837, 0, 0.75], ['gumdrop_yellow', 559, 887, 0, 0.62],
+    ['mint_pile', 955, 887, 0, 0.72]],
+  // A railway through the lollipop woods, with cupcake mountains behind. Passengers and luggage wait at the station.
+  22: [['lolly_small', 222, -135, 0, 1.1], ['lolly_rainbow', 417, -195, 60, 1.35], ['lolly_big', 573, -85, 120, 0.85], ['lolly_small', 45, -55, 200, 0.85], ['cupcake_lilac', 916, -215, 0, 1.55], ['cupcake_cherry', 1244, -165, 40, 1.2], ['lolly_small', 1473, -105, 0, 1.15], ['lolly_rainbow', 1583, 15, 90, 0.95],
+    ['lolly_big', 1603, -175, 20, 1.35], ['jelly_beans', 729, -55, 0, 0.8], ['gumdrop_red', -95, 55, 30, 0.85], ['gumdrop_purple', -185, 155, 40, 0.75], ['wafers', -105, 273, 20, 0.85], ['marshmallows', -125, 439, 40, 0.8], ['macaron_stack', -75, 605, 10, 0.8], ['donut', -255, 344, 30, 0.95],
+    ['mint_wheel', 1613, 226, -24, 0.95], ['mint_pile', 1563, 439, 0, 0.9], ['jelly_beans', 1513, 617, 0, 0.9], ['jelly_beans', 230, 815, 0, 0.8], ['meringue', 916, 835, 0, 0.65], ['mint_pile', 1275, 825, 0, 0.7]],
   // The fair: gumdrop children queue for a ride, stalls at the back, a bunch of lollipop balloons, a cane gate.
-  24: [['gumdrop_red', 118, 300, 0, 1.0], ['gumdrop_green', 80, 220, 0, 0.9], ['gumdrop_yellow', 125, 145, 0, 0.8], ['gumdrop_purple', 85, 75, 0, 0.9], ['gumdrop_red', 130, 5, 0, 0.75], ['gumdrop_yellow', 190, 610, 0, 0.8], ['gumdrop_purple', 280, 680, 0, 0.7],
-    ['candy_cane', 60, -120, 4, 1.35], ['candy_cane', 200, -140, 184, 1.35], ['cupcake_tree', -90, 30, 10, 1.1], ['cupcake_cherry', 345, -210, 8, 1.1], ['jelly_beans', 480, -120, 0, 0.95], ['donut', 650, -190, -6, 1.2],
-    ['lolly_rainbow', 880, -140, -8, 1.25], ['lolly_small', 975, -70, 10, 1.35], ['lolly_big', 1000, -210, 8, 1.05], ['lolly_small', 795, -90, -12, 1.15], ['wafers', 500, -340, 0, 1.25], ['cupcake_lilac', 1090, 60, -16, 1.05],
-    ['mint_wheel', 0, 420, 25, 1.0], ['marshmallows', 940, 220, -10, 0.95], ['jelly_beans', 960, 360, 10, 0.95], ['mint_pile', 930, 500, 0, 0.9], ['macaron_lean', 1110, 380, -20, 0.95], ['meringue', 780, 640, 0, 0.8], ['gumdrop_green', 690, 690, 0, 0.7]],
+  24: [['gumdrop_red', 318, 400, 0, 1], ['gumdrop_green', 280, 298, 0, 0.9], ['gumdrop_yellow', 325, 203, 0, 0.8], ['gumdrop_purple', 285, 114, 0, 0.9], ['gumdrop_red', 330, 36, 0, 0.75], ['gumdrop_yellow', 390, 779, 0, 0.8], ['gumdrop_purple', 490, 849, 0, 0.7], ['candy_cane', 260, -89, 4, 1.35],
+    ['candy_cane', 400, -109, 184, 1.35], ['cupcake_tree', 110, 61, 10, 1.1], ['cupcake_cherry', 570, -179, 8, 1.1], ['jelly_beans', 735, -89, 0, 0.95], ['donut', 944, -159, -6, 1.2], ['lolly_rainbow', 1200, -109, -8, 1.25], ['lolly_small', 1295, -39, 10, 1.35], ['lolly_big', 1320, -179, 8, 1.05],
+    ['lolly_small', 1115, -59, -12, 1.15], ['wafers', 760, -309, 0, 1.25], ['cupcake_lilac', 1410, 95, -16, 1.05], ['mint_wheel', 200, 552, 25, 1], ['marshmallows', 1260, 298, -10, 0.95], ['jelly_beans', 1280, 476, 10, 0.95], ['mint_pile', 1250, 654, 0, 0.9], ['macaron_lean', 1430, 502, -20, 0.95],
+    ['meringue', 1100, 809, 0, 0.8], ['gumdrop_green', 993, 859, 0, 0.7]],
   // The box has just been opened: a few chocolates are out already, with a mug of cocoa next to them.
-  25: [['truffles', 130, -120, 10, 1.15], ['choc_drops', 0, -40, 0, 0.95], ['mug', -90, -170, 16, 1.25], ['strawberries', 60, -290, 0, 1.0], ['truffles', 870, -120, -10, 1.05], ['choc_drops', 1000, -40, 0, 1.0], ['cinnamon_roll', 1100, -180, -16, 1.1], ['cherries', 930, -300, -6, 1.0],
-    ['cone_berry', 290, -440, 6, 1.15], ['cone_scoops', 740, -450, -6, 1.15], ['choc_stack', -110, 80, 30, 0.95], ['toffees', -120, 260, 40, 0.85], ['choc_drops', -80, 420, 0, 0.9], ['strawberries', 1090, 120, -30, 0.95], ['truffles', 1090, 300, -30, 0.95], ['choc_stack', 1100, 470, -10, 0.8],
-    ['truffles', 200, 700, 0, 0.75], ['choc_drops', 335, 700, 60, 0.75], ['toffees', 690, 700, 10, 0.68], ['choc_drops', 860, 690, 0, 0.85]],
-  // A railway through the cone woods, with pudding mountains behind. Passengers and luggage wait at the station.
-  27: [['cone_fir', 175, -170, 0, 1.1], ['cone_fir', 300, -230, 60, 1.35], ['cone_fir', 400, -120, 120, 0.85], ['cone_fir', 60, -90, 200, 0.85], ['pudding', 620, -250, 0, 1.55], ['pudding', 830, -200, 40, 1.2], ['cone_fir', 1000, -140, 0, 1.15], ['cone_fir', 1110, -20, 90, 0.95], ['cone_fir', 1130, -210, 20, 1.35], ['choc_drops', 500, -90, 0, 0.8],
-    ['cone_scoops', -80, 20, 30, 0.85], ['cone_berry', -170, 110, 40, 0.75], ['wafer_stack', -90, 210, 20, 0.85], ['toffees', -110, 350, 40, 0.8], ['choc_stack', -60, 490, 10, 0.8], ['mug', -240, 270, 30, 0.95],
-    ['cinnamon_roll', 1140, 170, -24, 0.95], ['truffles', 1090, 350, 0, 0.9], ['choc_drops', 1040, 500, 0, 0.9], ['choc_drops', 180, 690, 0, 0.8], ['strawberries', 620, 710, 0, 0.65], ['truffles', 850, 700, 0, 0.7]],
+  26: [['truffles', 113, -149, 10, 1.15], ['choc_drops', -49, -69, 0, 0.95], ['mug', -139, -199, 16, 1.25], ['strawberries', 11, -319, 0, 1], ['truffles', 1277, -149, -10, 1.05], ['choc_drops', 1439, -69, 0, 1], ['cinnamon_roll', 1539, -209, -16, 1.1], ['cherries', 1369, -329, -6, 1],
+    ['cone_berry', 364, -469, 6, 1.15], ['cone_scoops', 1073, -479, -6, 1.15], ['choc_stack', -159, 61, 30, 0.95], ['toffees', -169, 355, 40, 0.85], ['choc_drops', -129, 616, 0, 0.9], ['strawberries', 1529, 126, -30, 0.95], ['truffles', 1529, 420, -30, 0.95], ['choc_stack', 1539, 698, -10, 0.8],
+    ['truffles', 223, 969, 0, 0.75], ['choc_drops', 435, 969, 60, 0.75], ['toffees', 994, 969, 10, 0.68], ['choc_drops', 1262, 959, 0, 0.85]],
   // The whole village has come to watch: a stand full of gingerbread men and snowmen, the cup on show, tea at the far end.
-  31: [['gingerbread_man', 130, -20, 8, 0.9], ['snowman', 280, -60, 6, 0.8], ['gingerbread_man', 415, -20, 4, 0.8], ['gingerbread_man', 535, -40, 0, 0.95], ['snowman', 680, -60, -6, 0.9], ['gingerbread_man', 832, -20, -8, 0.8], ['gingerbread_man', 955, -30, -12, 0.65],
-    ['lamp', -10, 40, 0, 1.1], ['lamp', 1045, 40, 0, 1.1], ['fir_small', 200, -230, 0, 1.25], ['fir_big', 30, -280, 30, 1.25], ['house', 480, -330, 0, 1.2], ['fir_small', 760, -250, 60, 1.25], ['fir_big', 950, -300, 0, 1.25],
-    ['snow_globe', 1130, 170, -16, 0.95], ['macarons', 1090, 350, -20, 0.85], ['mochi', 1010, 500, 0, 0.8], ['rock_blue', -120, 190, 0, 0.8], ['mochi', -90, 360, 20, 0.9], ['blueberries', -20, 500, 0, 0.75],
-    ['macarons', 230, 610, 20, 0.66], ['blueberries', 400, 610, 0, 0.7], ['rock_pink', 690, 625, 0, 0.6], ['mochi', 830, 600, 0, 0.75]],
+  33: [['gingerbread_man', 130, -65, 8, 0.9], ['snowman', 343, -105, 6, 0.8], ['gingerbread_man', 534, -65, 4, 0.8], ['gingerbread_man', 705, -85, 0, 0.95], ['snowman', 910, -105, -6, 0.9], ['gingerbread_man', 1126, -65, -8, 0.8], ['gingerbread_man', 1290, -75, -12, 0.65], ['lamp', -35, -5, 0, 1.1],
+    ['lamp', 1380, -5, 0, 1.1], ['fir_small', 229, -275, 0, 1.25], ['fir_big', 5, -325, 30, 1.25], ['house', 627, -375, 0, 1.2], ['fir_small', 1024, -295, 60, 1.25], ['fir_big', 1285, -345, 0, 1.25], ['snow_globe', 1465, 125, -16, 0.95], ['macarons', 1425, 593, -20, 0.85],
+    ['mochi', 1345, 872, 0, 0.8], ['rock_blue', -145, 177, 0, 0.8], ['mochi', -115, 620, 20, 0.9], ['blueberries', -45, 872, 0, 0.75], ['macarons', 272, 982, 20, 0.66], ['blueberries', 513, 982, 0, 0.7], ['rock_pink', 925, 997, 0, 0.6], ['mochi', 1123, 972, 0, 0.75]],
   // High in the mountains: firs up to the tree line, ice rocks at the top, people sliding down and waiting at the hut below.
-  34: [['fir_big', 130, -60, 0, 1.15], ['fir_small', 10, 40, 40, 1.1], ['rock_blue', 370, -115, 0, 1.4], ['fir_big', -90, -160, 60, 1.35], ['fir_big', 585, -215, 20, 1.3], ['fir_small', 200, -230, 0, 1.25],
-    ['snowman', 780, -130, -8, 0.9], ['gingerbread_man', 935, -115, -14, 0.9], ['gingerbread_man', 1065, -90, -20, 0.65], ['house', 1215, -240, -16, 1.1], ['lamp', 1020, -270, 0, 1.2], ['fir_big', 800, -360, 0, 1.35], ['snowflake', 1250, 20, -26, 1.0],
-    ['gingerbread_man', 1080, 120, -24, 0.85], ['snowman', 1130, 260, -30, 0.7], ['mochi', 1070, 390, 0, 0.9], ['macarons', 1080, 510, -10, 0.8], ['fir_small', -110, 210, 0, 0.8], ['rock_blue', -80, 400, 30, 0.95], ['rock_pink', 90, 540, 0, 0.9], ['mochi', 230, 610, 0, 0.85], ['rock_blue', 350, 680, 60, 0.6],
-    ['mochi', 620, 700, 0, 0.75], ['blueberries', 840, 700, 0, 0.68]],
+  34: [['fir_big', 149, -38, 0, 1.15], ['fir_small', -1, 62, 40, 1.1], ['rock_blue', 519, -93, 0, 1.4], ['fir_big', -101, -138, 60, 1.35], ['fir_big', 850, -193, 20, 1.3], ['fir_small', 257, -208, 0, 1.25], ['snowman', 1151, -108, -8, 0.9], ['gingerbread_man', 1384, -93, -14, 0.9],
+    ['gingerbread_man', 1514, -68, -20, 0.65], ['house', 1664, -218, -16, 1.1], ['lamp', 1469, -248, 0, 1.2], ['fir_big', 1181, -338, 0, 1.35], ['snowflake', 1699, 42, -26, 1], ['gingerbread_man', 1529, 161, -24, 0.85], ['snowman', 1579, 348, -30, 0.7], ['mochi', 1519, 522, 0, 0.9],
+    ['macarons', 1529, 683, -10, 0.8], ['fir_small', -121, 281, 0, 0.8], ['rock_blue', -91, 535, 30, 0.95], ['rock_pink', 87, 721, 0, 0.9], ['mochi', 303, 791, 0, 0.85], ['rock_blue', 488, 861, 60, 0.6], ['mochi', 904, 881, 0, 0.75], ['blueberries', 1243, 881, 0, 0.68]],
   // The edge of the village: firs on both sides, families strolling to the mills, a snowman the children built.
-  35: [['fir_big', 120, -90, 0, 1.15], ['fir_small', 10, 0, 40, 1.05], ['fir_big', -70, -140, 60, 1.35], ['fir_small', 240, -110, 0, 0.95], ['snowman', 375, -140, 4, 0.85], ['lamp', 490, -140, 0, 1.05], ['gingerbread_man', 612, -140, 0, 1.0], ['gingerbread_man', 760, -120, -6, 0.75], ['gingerbread_man', 870, -100, -8, 0.55],
-    ['house', 1055, -215, -14, 1.1], ['fir_big', 1270, -100, 0, 1.2], ['fir_small', 1085, 40, 60, 0.95], ['fir_small', 290, -300, 0, 1.3], ['fir_big', 740, -390, 30, 1.3], ['lamp', -60, 110, 0, 0.95], ['gingerbread_man', -70, 230, 24, 0.85], ['gingerbread_man', -150, 320, 24, 0.6], ['mochi', -60, 420, 0, 0.8],
-    ['snowflake', 1140, 190, -30, 0.9], ['gingerbread_man', 1070, 330, -24, 0.85], ['blueberries', 1080, 460, 0, 0.85], ['rock_pink', 60, 560, 0, 0.7], ['mochi', 270, 700, 0, 0.8], ['macarons', 640, 700, 160, 0.66], ['blueberries', 820, 700, 0, 0.7]],
+  35: [['fir_big', 133, -75, 0, 1.15], ['fir_small', -5, 15, 40, 1.05], ['fir_big', -85, -125, 60, 1.35], ['fir_small', 314, -95, 0, 0.95], ['snowman', 517, -125, 4, 0.85], ['lamp', 690, -125, 0, 1.05], ['gingerbread_man', 874, -125, 0, 1], ['gingerbread_man', 1096, -105, -6, 0.75],
+    ['gingerbread_man', 1262, -85, -8, 0.55], ['house', 1480, -200, -14, 1.1], ['fir_big', 1695, -85, 0, 1.2], ['fir_small', 1510, 55, 60, 0.95], ['fir_small', 389, -285, 0, 1.3], ['fir_big', 1066, -375, 30, 1.3], ['lamp', -75, 156, 0, 0.95], ['gingerbread_man', -85, 359, 24, 0.85],
+    ['gingerbread_man', -165, 511, 24, 0.6], ['mochi', -75, 680, 0, 0.8], ['snowflake', 1565, 291, -30, 0.9], ['gingerbread_man', 1495, 528, -24, 0.85], ['blueberries', 1505, 747, 0, 0.85], ['rock_pink', 45, 899, 0, 0.7], ['mochi', 359, 1039, 0, 0.8], ['macarons', 916, 1039, 160, 0.66],
+    ['blueberries', 1187, 1039, 0, 0.7]],
   // The big day at the castle: a crowd at the back and both sides, sweets to share at the front, houses and lamps up the hill.
-  36: [['gingerbread_man', 255, -115, 8, 0.85], ['gingerbread_man', 383, -115, 4, 0.65], ['gingerbread_man', 520, -135, 2, 0.95], ['snowman', 670, -150, 0, 0.75], ['gingerbread_man', 812, -120, -4, 0.85], ['gingerbread_man', 935, -110, -8, 0.6],
-    ['lamp', 370, -260, 0, 1.2], ['lamp', 860, -260, 0, 1.2], ['house', 45, -200, 14, 1.1], ['house', 1125, -215, -14, 1.1], ['fir_big', -170, -90, 0, 1.2], ['fir_big', 1330, -90, 40, 1.2], ['rocket_pop', -60, -390, 0, 1.3], ['ice_pop', 1250, -410, -6, 1.3], ['fir_small', 610, -330, 0, 1.3],
-    ['gingerbread_man', -60, 60, 24, 0.8], ['gingerbread_man', -90, 190, 24, 0.65], ['mochi', -80, 310, 0, 0.8], ['gingerbread_man', -70, 430, 24, 0.8], ['blueberries', -60, 550, 0, 0.7],
-    ['gingerbread_man', 1070, 60, -24, 0.85], ['snowman', 1130, 200, -50, 0.7], ['gingerbread_man', 1070, 330, -24, 0.7], ['macarons', 1090, 450, -30, 0.8], ['gingerbread_man', 1050, 570, -24, 0.6],
-    ['macarons', 220, 710, 20, 0.66], ['mochi', 380, 710, 0, 0.75], ['rock_pink', 700, 725, 0, 0.6], ['blueberries', 860, 710, 0, 0.68]],
+  36: [['gingerbread_man', 342, -110, 8, 0.85], ['gingerbread_man', 545, -110, 4, 0.65], ['gingerbread_man', 763, -130, 2, 0.95], ['snowman', 1001, -145, 0, 0.75], ['gingerbread_man', 1227, -115, -4, 0.85], ['gingerbread_man', 1422, -105, -8, 0.6], ['lamp', 524, -255, 0, 1.2], ['lamp', 1303, -255, 0, 1.2],
+    ['house', 20, -195, 14, 1.1], ['house', 1612, -210, -14, 1.1], ['fir_big', -195, -85, 0, 1.2], ['fir_big', 1817, -85, 40, 1.2], ['rocket_pop', -85, -385, 0, 1.3], ['ice_pop', 1737, -405, -6, 1.3], ['fir_small', 906, -325, 0, 1.3], ['gingerbread_man', -85, 68, 24, 0.8],
+    ['gingerbread_man', -115, 269, 24, 0.65], ['mochi', -105, 456, 0, 0.8], ['gingerbread_man', -95, 642, 24, 0.8], ['blueberries', -85, 825, 0, 0.7], ['gingerbread_man', 1557, 68, -24, 0.85], ['snowman', 1617, 285, -50, 0.7], ['gingerbread_man', 1557, 487, -24, 0.7], ['macarons', 1577, 673, -30, 0.8],
+    ['gingerbread_man', 1537, 845, -24, 0.6], ['macarons', 286, 985, 20, 0.66], ['mochi', 540, 985, 0, 0.75], ['rock_pink', 1049, 1000, 0, 0.6], ['blueberries', 1303, 985, 0, 0.68]],
 }
 
 // Holes named after --polish keep the clusters scenery.py gave them, but every prop is tried and nudged in the same way.

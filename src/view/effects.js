@@ -204,9 +204,11 @@ export function createAim(scene) {
 
 export function pushArrows(course, boosts = true, belts = true) {
   const out = new THREE.Group()
-  const add = (a, v, { speed, color, size, gap, up, strength }) => {
+  const add = (a, v, { speed, color, size, gap, up, strength, ramp }) => {
     const xs = a.map(p => p[0]), ys = a.map(p => p[1])
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
+    // A later level can lie over part of a ramp, and be flat.
+    const tilts = (x, y) => Math.abs(P.levelAt(course, x + v[0] * 2, y + v[1] * 2) - P.levelAt(course, x - v[0] * 2, y - v[1] * 2)) > 0.01
     const g = new THREE.PlaneGeometry(1, 1, 48, 48)
     const pos = g.attributes.position, uv = g.attributes.uv, on = new Float32Array(pos.count)
     for (let i = 0; i < pos.count; i++) {
@@ -214,7 +216,7 @@ export function pushArrows(course, boosts = true, belts = true) {
       pos.setXYZ(i, x * U, (heightAt(course, x, y) + up) * U, y * U)
       const cx = x - (x0 + x1) / 2, cy = y - (y0 + y1) / 2
       // Nothing beside the turf. Tested a touch inwards, because many areas end exactly on its edge.
-      on[i] = P.inAny(course.fairway, x - Math.sign(cx) * 2, y - Math.sign(cy) * 2) ? 1 : 0
+      on[i] = P.inAny(course.fairway, x - Math.sign(cx) * 2, y - Math.sign(cy) * 2) && (!ramp || tilts(x, y)) ? 1 : 0
       uv.setXY(i, cx * v[0] + cy * v[1], -cx * v[1] + cy * v[0]) // along, across
     }
     g.setAttribute('aOn', new THREE.BufferAttribute(on, 1))
@@ -243,7 +245,7 @@ export function pushArrows(course, boosts = true, belts = true) {
     // Only as much of the ramp as lies on the fairway.
     const f = course.fairway.flat(), clip = i => { const q = f.map(p => p[i]), lo = Math.min(...q), hi = Math.max(...q); return v => Math.max(lo, Math.min(hi, v)) }
     const cx = clip(0), cy = clip(1), way = l.to > l.z ? -1 : 1
-    add(l.area.map(p => [cx(p[0]), cy(p[1])]), l.v.map(c => c * way), { speed: 26, color: '#ffffff', size: 11, gap: 46, up: 1, strength: 0.42 })
+    add(l.area.map(p => [cx(p[0]), cy(p[1])]), l.v.map(c => c * way), { speed: 26, color: '#ffffff', size: 11, gap: 46, up: 1, strength: 0.42, ramp: true })
   }
   for (const s of course.slopes) add(s.area, s.v, { speed: 26, color: '#ffffff', size: 11, gap: 46, up: 1, strength: 0.42 })
   if (boosts) for (const s of course.boosts) if (!s.hidden) add(s.area, s.v, { speed: 130, color: '#fff27a', size: 15, gap: 34, up: 1.6, strength: 0.9 })

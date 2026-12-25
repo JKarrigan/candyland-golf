@@ -357,6 +357,8 @@ class Ledge:
             d = np.clip(np.maximum(r - r1, r0 - r), -100, 100)
         else:
             d = Lookup(distance_field([self.poly], 1.0, 100))(P)
+        if level.get('cut'):                     # where a ramp leads up through it
+            d = np.maximum(d, -Lookup(distance_field([np.asarray(level['cut'], float)], 1.0, 100))(P))
         self.area = Lookup((d, lo[0], lo[1], 1.0))
         if H.h['blocks']:
             walls = np.min([Lookup(distance_field([q], 1.0, 40))(P) for q in H.polys('blocks')], 0)
@@ -1258,6 +1260,8 @@ def cake(H):
         out.append(face(p, np.column_stack([n, np.zeros(N)]).repeat(len(rows), 0)))
     # The banks of the drink are cake too.
     for poly in H.wet():
+        if H.z is not None and not any(in_poly(p, poly.mean(0)) for p in H.fair):
+            continue                         # in another of the cakes
         l = resample(poly, 4.0)
         f = Lookup(distance_field([poly], 1.5, 12))
         n = unit(np.stack([f(l + [2, 0]) - f(l - [2, 0]), f(l + [0, 2]) - f(l - [0, 2])], -1))
@@ -1791,9 +1795,10 @@ def bridge(H):
     return merge(out)
 
 
-# Holes whose pipes cross in the open: for each pipe how far it runs on along the shaft's way out and back along the
-# spout before it bends, and the part of its length over which it dives. Others are hidden and bend as they like.
-BENDS = {}                               # build/check_pipes.py --search
+# Holes whose pipes cross in the open or have to turn back sharply: for each pipe how far it runs on along the shaft's way out and back along the
+# spout before it bends, and the part of its length over which it dives. The same for one that would come up through a
+# lower cake on its way. Others are hidden and bend as they like.
+BENDS = {23: {1: (330, 330, 0.0, 0.27)}, 33: {0: (200, 100, 0.1, 0.95)}, 34: {0: (20, 280, 0.1, 0.95)}}      # build/check_pipes.py --search, build/bend_try.py
 
 
 def route(H, i):
@@ -1806,7 +1811,7 @@ def route(H, i):
     walled = any(in_poly(p, edge - v * 6) for p in H.polys('blocks'))
     S, E = edge - v * (14.0 if walled else 25.0), b - v * 10.0
     gap = np.linalg.norm(S - a)
-    k0, k1, d0, d1 = BENDS[H.n][i] if H.n in BENDS else (gap * 0.55, gap * 0.55, 0.1, 0.95)
+    k0, k1, d0, d1 = BENDS.get(H.n, {}).get(i, (gap * 0.55, gap * 0.55, 0.1, 0.95))
     q = np.linspace(0, 1, 600)[:, None]
     P = (1 - q) ** 3 * a + 3 * (1 - q) ** 2 * q * (a + u * k0) + 3 * (1 - q) * q ** 2 * (S - v * k1) + q ** 3 * S
     P = resample_open(P, 1.0)
@@ -1857,11 +1862,22 @@ def terraces_of(H):
     return H.tiers
 
 
+def pipe_from(H, i):
+    """From which point on pipe i is drawn, and whether it comes out of a wall or a rail: then from inside that, see route()."""
+    C, t = H.routes[i][0], H.h['tubes'][i]
+    edge, v = np.array(t['spout'][2:], float), np.array(t['v'], float)
+    if any(in_poly(p, edge - v * 6) for p in H.polys('blocks')):
+        return len(C) - 1 - int(np.linalg.norm(C[-1, :2] - edge + v * 14)), True
+    if not (H.d(C) > EDGE - 12).any() and len(terraces_of(H)) == 1:      # never leaves the cake: out of the rail
+        return len(C) - 1 - int(np.linalg.norm(C[-1, :2] - edge + v * 25)), True
+    return first_seen(H, C), False
+
+
 def pipes(H):
     """Candy tubes that run downhill from the shafts to where they lie on the lower turf, open at the end."""
     out, M = [], 32
     for i, (C, T) in enumerate(H.routes):
-        k = first_seen(H, C)
+        k, walled = pipe_from(H, i)
         C, T = C[k:], T[k:]
         E, way = C[-1], T[-1]
         n = len(C)
@@ -1873,6 +1889,10 @@ def pipes(H):
         C_ = np.vstack([C[keep], [E - way * a for a, _ in lip]])
         T_ = np.vstack([T[keep], np.tile(way, (len(lip), 1))])
         R_ = np.concatenate([R[keep], [r for _, r in lip]])
+        if walled:                           # it is higher than the wall it comes out of, so its back is closed: a round end
+            q = np.array([5.0, 4.8, 4.0, 2.6, 1.2])
+            C_, T_ = np.vstack([C[0] - T[0] * q[:, None], C_]), np.vstack([np.tile(T[0], (len(q), 1)), T_])
+            R_ = np.concatenate([np.maximum(PIPE_R * np.sqrt(1 - (q / 5) ** 2), 0.05), R_])
         step = np.concatenate([[0], np.cumsum(np.hypot(np.linalg.norm(np.diff(C_, axis=0), axis=1), np.diff(R_)))])
         v = np.arange(M + 1) / M
         uv = np.stack(np.broadcast_arrays((step / 100)[:, None], (((i % 5) + 0.08 + 0.84 * v) / 5)[None]), -1)
@@ -1939,7 +1959,8 @@ def wells(H):
         out.append(face(p, ref))
         # The end of the pipe: its own colour at the mouth, black forty deep.
         C, T = H.routes[i]
-        k = len(C) - 1 - np.array([0, 5, 10, 16, 22, 29, 36, 43])
+        room = min(1.0, (len(C) - 4 - pipe_from(H, i)[0]) / 43)      # a short one has less inside
+        k = len(C) - 1 - (np.array([0, 5, 10, 16, 22, 29, 36, 43]) * room).astype(int)
         k = np.maximum(k, 0)
         Q, W = C[k], T[k]
         Q[0] = C[-1] - T[-1] * 2.4

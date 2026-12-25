@@ -4,13 +4,13 @@ import { HOLES } from '../src/game/index.js'
 
 const here = new URL('.', import.meta.url)
 const b64 = p => readFileSync(new URL(p, here)).toString('base64')
-const NEW = [19, 21, 22, 23, 26, 28, 32, 33], BOX = [1]
+const NEW = [20, 22, 23, 24, 26, 30, 33, 34, 35, 36], BOX = [1]
 const WHAT = `Straight putt through a gap|L-shape, bank off the corner|Tumble down through giant gumballs|Winding river lane, or the pipe at the first bend|Follow the grass, or cut across the sugar|Windmill door, or the garden path
 Down a fountain of cake, tier by tier|Three cakes, four pipes: pick a colour|Jump three rivers, or walk down the ramps|Three bowls, and a narrow bridge past the second|Ride the wheel and the belt, or walk the garden|Feed the bear and he spits you to the cup
 Long ice slide, with a pipe at the bend|Zigzag past a gate and a spinning cane|Between the clock hands, past the pendulum|Leap off the jelly, or take the pipes|Three rings, four ways in|Loop, cannon, mill, drawbridge, then the funnel
-Three lollipops that turn like gears|Follow the spiral, or bounce off the jelly|Roller coaster: drop, loop, hump, loop|Ride the taffy, or slip between the hooks|Three locks, and one green wave through them all|The cup rides the carousel
-A different trick in every compartment|Up a jelly staircase, or round by the ramps|Cross the tracks between two trains|Truffle hills with a hole in every top|Five tunnels, one of them mean|Loop, belt, gate and jump
-Round the stones, or smash through|Skate the eight, or cut across both stages|Up past rolling snowballs, or catch the ski tow|Tumble down through the pegs|Three mills: slow, medium and fast|Drawbridge or cannon`.split(/[|\n]/)
+Three lollipops that turn like gears|Slide round the high rim, or drop into the middle|Truffle hills with a hole in every top|Through the yard between the trains, or round the rails|Three clouds, four pipes: the ones behind the chocolate pay|Over the wafer onto the ride, or round to the gate
+Roller coaster: drop, loop, hump, loop|Three rows of chocolates, three fillings|Three locks, and one green wave through them all|Ride the taffy, or slip between the hooks|Up a jelly staircase, or round by the ramps|Between the eyes and down the nose, or past the teeth
+Up past rolling snowballs, or catch the ski tow|Skate the eight, or cut across both stages|Two sheets of ice and a pipe behind the guard|Pegs, two pools and a ski run at each edge|Four mills, and a pipe that skips the last one|Drawbridge, drain or cannon`.split(/[|\n]/)
 const WORLDS = ['Lollipop Lawn', 'The Chocolate Works', 'Frostbite Pop']
 
 const card = n => {

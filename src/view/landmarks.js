@@ -26,14 +26,6 @@ const PLACES = {
   'Gumball Pinball': [{ name: 'gumball_machine', x: 545, y: -75, table: true, r: 105 }],
   'The Gingerbread Mill': [{ name: 'mill_house_0', x: 430, y: 300, cover: [0, -40, 160, 40] }],
   'The Cuckoo Clock': [{ name: 'cuckoo', x: 500, y: -62, dir: 90, as: 'cuckoo', r: 80 }],
-  'Lollipop Swirl': [{ name: 'candy_bow', x: 285, y: 418, up: 8, table: true, r: 60 }],
-  'Box of Chocolates': [{ name: 'chocolate_lid', x: 500, y: -8, scale: 2.3, table: true, r: 240 }],
-  'The Candy Express': [{ name: 'station', x: 134, y: 295 }],
-  'Gingerbread Village': [145, 300, 455].map((y, n) => ({ name: 'mill_house_2', x: 420, y, tint: ['#e8294f', '#24c26a', '#a24dff'][n], cover: [0, -38, 130, 38] })),
-  'Candy Castle': [
-    ...[[446, 160], [446, 440], [876, 160], [876, 440]].map(([x, y], n) => ({ name: 'castle_tower', x, y, tint: ['#e8294f', '#5cc8f2', '#ffc83d', '#a24dff'][n] })),
-    { name: 'castle_gate', x: 446, y: 300, cover: [-40, -50, 40, 50] },
-  ],
 }
 
 const nearest = (sizes, x) => sizes.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a))
