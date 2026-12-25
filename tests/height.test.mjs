@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { P, HOLES } from '../src/game/index.js'
-import { heightAt, gradientAt, ballHeight, liftAt } from '../src/game/height.js'
+import { heightAt, gradientAt, ballHeight, liftAt, seenAt, aimedAt } from '../src/game/height.js'
 
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} should be ${b}`)
 
@@ -108,11 +108,38 @@ test('every tunnel runs downhill, steeply enough for its shaft and its spout', (
 
 test('hole 17 goes down a step from ring to ring, hole 14 down its third leg', () => {
   const maze = P.compile(HOLES[16])
-  near(heightAt(maze, ...maze.tee), 56)
+  near(heightAt(maze, ...maze.tee), 120)
+  near(heightAt(maze, 700, 101), 56)
   near(heightAt(maze, 660, 550), 28)
-  near(heightAt(maze, ...maze.cup), 0)
+  near(P.levelAt(maze, ...maze.cup), 0)
   const bolt = P.compile(HOLES[13])
   near(heightAt(bolt, ...bolt.tee), 44)
   near(heightAt(bolt, 745, 378), 22, 1)
   near(heightAt(bolt, ...bolt.cup), 0)
+})
+
+test('pointing at a loop aims at the loop, and moving off it never makes the aim jump', () => {
+  const c = P.compile(HOLES[24]), [tx, ty] = c.tee, l = c.loops[0], b = { x: tx, y: ty }, base = heightAt(c, l.x, l.y)
+  const eye = [tx - 260, ty + 20, heightAt(c, tx, ty) + 230], aim = (y, z) => { const p = aimedAt(c, b, eye, [l.x - eye[0], y - eye[1], z - eye[2]]); return Math.atan2(p[1] - ty, p[0] - tx) }
+  near(aim(l.y, base + l.r), Math.atan2(l.y - ty, l.x - tx), 0.01)
+  let was = aim(l.y - 200, base + l.r)
+  for (let y = l.y - 199; y < l.y + 200; y++) { const a = aim(y, base + l.r); assert.ok(Math.abs(a - was) < 0.03, `jumps at ${y}`); was = a }
+})
+
+test('the pointer finds the very spot on the turf that lies under it, on every hole', () => {
+  // From a camera behind the tee, one beside it and a steep one: what it sees of a spot leads back to that spot, unless something higher hides it.
+  for (const def of HOLES) {
+    const c = P.compile(def), [tx, ty] = def.tee, base = heightAt(c, tx, ty)
+    let seen = 0, all = 0
+    for (const [dx, dy, up] of [[-300, 250, 420], [0, 450, 480], [150, 300, 600]]) for (let a = 0; a < 24; a++) for (let r = 40; r <= 520; r += 40) {
+      const x = tx + r * Math.cos(a * Math.PI / 12), y = ty + r * Math.sin(a * Math.PI / 12)
+      // Right beside a ledge a hair to the side is another level.
+      if (!P.inAny(c.fairway, x, y) || [[7, 0], [-7, 0], [0, 7], [0, -7]].some(([i, j]) => Math.abs(heightAt(c, x + i, y + j) - heightAt(c, x, y)) > 10)) continue
+      const eye = [tx + dx, ty + dy, base + up], h = heightAt(c, x, y), p = seenAt(c, eye, [x - eye[0], y - eye[1], h - eye[2]])
+      all++
+      if (Math.hypot(p[0] - x, p[1] - y) < 1.5) seen++
+      else assert.ok(Math.hypot(p[0] - eye[0], p[1] - eye[1]) < Math.hypot(x - eye[0], y - eye[1]), `${def.name}: looks through the turf at ${x | 0}, ${y | 0}`)
+    }
+    assert.ok(seen > all * 0.85, `${def.name}: found ${seen} of ${all}`)
+  }
 })

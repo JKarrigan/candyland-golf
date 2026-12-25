@@ -8,7 +8,7 @@
 
 import './physics.js'
 
-const { levelAt, moundAt, ropeAt, deckLift, bridgeUp } = globalThis.GolfPhysics
+const { levelAt, moundAt, ropeAt, deckLift, bridgeUp, inAny } = globalThis.GolfPhysics
 
 export const SLOPE_H = 16
 export const { MOUND_H, BOWL_H } = globalThis.GolfPhysics
@@ -92,4 +92,58 @@ export function gradientAt(course, x, y, e = 0.5) {
 export function ballHeight(course, x, y, r) {
   const [gx, gy] = gradientAt(course, x, y)
   return heightAt(course, x, y) + r * Math.sqrt(1 + gx * gx + gy * gy)
+}
+
+/** The height of the turf, and beside it that of the nearest edge, so that it carries on where the turf ends. */
+function groundAt(course, x, y) {
+  if (inAny(course.fairway, x, y)) return heightAt(course, x, y)
+  let best = Infinity, ex = x, ey = y
+  for (const poly of course.fairway) for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[j], dx = poly[i][0] - ax, dy = poly[i][1] - ay
+    const k = clamp01(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)), qx = ax + dx * k, qy = ay + dy * k
+    const q = (qx - x) ** 2 + (qy - y) ** 2
+    if (q < best) { best = q; ex = qx; ey = qy }
+  }
+  // A touch inwards: many areas end exactly on the edge.
+  const l = Math.sqrt(best) || 1
+  return heightAt(course, ex + ((ex - x) / l) * 2, ey + ((ey - y) / l) * 2)
+}
+
+/**
+ * Where a line of sight first meets the turf: `eye` and `way` are [x, y, height] in board units, and `way` points down.
+ * It has to be walked. Guessing the height and correcting it jumps to and fro over a steep ramp, and the aim with it.
+ */
+export function seenAt(course, eye, way) {
+  let top = 60, low = -60
+  for (const l of course.levels || []) top = Math.max(top, 60 + l.z, 60 + (l.to ?? l.z))
+  top += SLOPE_H * (course.slopes?.length || 0)
+  const at = k => [eye[0] + way[0] * k, eye[1] + way[1] * k, eye[2] + way[2] * k]
+  const over = k => { const [x, y, h] = at(k); return h - groundAt(course, x, y) }
+  let a = Math.max(0, (top - eye[2]) / way[2])
+  const end = Math.max(a, (low - eye[2]) / way[2])
+  const n = Math.max(1, Math.min(800, Math.ceil(((end - a) * Math.hypot(way[0], way[1])) / 2.5))), step = (end - a) / n
+  for (let i = 0; i < n; i++, a += step) if (over(a + step) <= 0) {
+    let b = a + step
+    for (let j = 0; j < 12; j++) { const m = (a + b) / 2; if (over(m) > 0) a = m; else b = m }
+    return at(b).slice(0, 2)
+  }
+  return at(end).slice(0, 2)
+}
+
+/**
+ * Where a player who points along this ray wants the ball to go. Pointing at a loop that stands before the ball means the
+ * loop, not the turf one sees through it; towards its rim the one fades into the other, so that the aim never jumps.
+ */
+export function aimedAt(course, ball, eye, way) {
+  const seen = seenAt(course, eye, way)
+  for (const l of course.loops || []) {
+    const [vx, vy] = l.v, ahead = (l.x - ball.x) * vx + (l.y - ball.y) * vy, turn = way[0] * vx + way[1] * vy
+    if (ahead < 40 || turn < 1e-3) continue
+    const k = ((l.x - eye[0]) * vx + (l.y - eye[1]) * vy) / turn, x = eye[0] + way[0] * k, y = eye[1] + way[1] * k
+    if (k <= 0) continue
+    const d = Math.hypot(x - l.x, y - l.y, eye[2] + way[2] * k - groundAt(course, l.x, l.y) - l.r)
+    const q = Math.max(0, Math.min(1, (l.r + 12 - d) / (l.r * 0.4 + 12))), w = q * q * (3 - 2 * q)
+    if (w > 0) return [seen[0] + (x - seen[0]) * w, seen[1] + (y - seen[1]) * w]
+  }
+  return seen
 }

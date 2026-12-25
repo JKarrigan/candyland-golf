@@ -93,6 +93,7 @@ const lace = (x, y, w, h, nx, ny) => join(1, box(x - w / 2 + 14, y - h / 2 + 14,
 
 // ── The holes ─────────────────────────────────────────────────────────────
 
+const LAGOON = join(60, box(330, 262, 530, 600, 130), disc(470, 420, 160), disc(730, 400, 160))
 const RIVER = [[110, 560], [740, 560], [740, 335], [250, 335], [250, 110], [850, 110]]
 const RUN = [[110, 150], [300, 150], [510, 340], [700, 440], [870, 390], [1040, 210], [1190, 170], [1340, 260], [1520, 430]]
 const ZIG = [[130, 610], [380, 110], [630, 610], [880, 110], [1130, 610]]
@@ -101,11 +102,13 @@ const SNAKE = [[130, 150], [1330, 150], [1330, 465], [190, 465], [190, 800], [10
 const SHAPES = {
   4: {
     fairway: outline(way(RIVER, 128, 118)),
-    water: [wavy(line(470, 460, 450, 660), 62), wavy(line(515, 240, 495, 430), 70), wavy(line(570, 20, 540, 200), 78)],
+    water: [wavy(line(470, 460, 450, 660), 62), wavy(line(570, 20, 540, 200), 78)],
   },
   5: {
-    fairway: outline(join(90, disc(210, 230, 170), disc(480, 400, 210), disc(790, 360, 215), disc(980, 220, 155))),
-    path: bend([[150, 180], [330, 180], [330, 470], [590, 500], [590, 230], [850, 230], [860, 450], [1030, 420], [1010, 190]], 80), ends: [[150, 180, 70], [1010, 190, 74]],
+    // Two lagoons with a causeway between them. The grass goes round outside the beach; gaps in the sugar lead to the jellies.
+    fairway: outline(box(40, 50, 1110, 600, 240)),
+    sand: outline(cut((x, y) => Math.max(LAGOON(x, y) - 74, 16 - LAGOON(x, y)), box(40, 366, 300, 88, 20), box(556, 0, 88, 400, 0))),
+    water: outline(cut(LAGOON, (x, y) => Math.abs(x - 600) - 62 - 44 * Math.exp(-(((y - 410) / 90) ** 2)))),
   },
   7: {
     fairway: outline(cut(disc(500, 90, 440), box(-100, -500, 1200, 590, 0))),
@@ -124,7 +127,8 @@ const SHAPES = {
   },
   11: {
     fairway: outline(join(30, box(70, 80, 1360, 450, 90), box(70, 80, 260, 620, 80))),
-    water: [rect(400, 60, 185, 365), wavy(line(1050, 60, 1050, 560), 92, 8)],
+    // The river goes under the flume.
+    water: [rect(400, 60, 185, 365), wavy(line(1050, 60, 1050, 136), 92, 8), wavy(line(1050, 256, 1050, 560), 92, 8)],
   },
   12: {
     fairway: outline(join(60, way([[140, 660], [400, 440]], 130), box(240, 80, 640, 440, 200), way([[860, 300], [1120, 300], [1140, 560]], 130, 120), disc(1150, 590, 165))),
@@ -136,15 +140,12 @@ const SHAPES = {
   14: {
     fairway: outline(cut(way(ZIG, 158, 1), box(-300, -400, 2300, 460, 0), box(-300, 660, 2300, 500, 0))),
     water: [blob(392, 150, 24, 28, 3), blob(1005, 480, 20, 34, 2)],
+    ice: [strip([[640, 590], [880, 110]], 160), strip([[880, 110], [1010, 370]], 160)],
   },
   16: {
     fairway: outline(join(40, box(60, 90, 1280, 220, 80), box(1010, 90, 330, 330, 80), way([[1240, 300], [1240, 620], [690, 640]], 150, 130), disc(690, 640, 120))),
     water: [foot(860, 124, 60, 340)],
     ice: [rect(1000, 540, 300, 200)],
-  },
-  17: {
-    fairway: outline(join(20, disc(660, 380, 330), box(60, 320, 320, 120, 40))),
-    ice: [strip(arc(660, 380, 279, 208, 290, 26), 98)],
   },
   18: {
     fairway: outline(join(50, way(SNAKE, 150, 140), disc(1330, 160, 120), disc(150, 150, 100), disc(1230, 825, 200))),
@@ -152,7 +153,7 @@ const SHAPES = {
   },
   19: {
     fairway: outline(join(36, way([[110, 590], [330, 440]], 124), disc(330, 440, 188), way([[330, 440], [700, 280]], 130), disc(700, 280, 188), way([[700, 280], [1070, 440]], 130), disc(1070, 440, 188), way([[1070, 440], [1330, 300]], 124), disc(1330, 300, 92), disc(800, 92, 56))),
-    water: [blob(700, 436, 74, 20, 2), blob(1070, 284, 74, 20, 4), blob(330, 284, 60, 20, 1)],
+    water: [blob(700, 436, 74, 20, 2), blob(330, 284, 60, 20, 1)],
   },
   20: {
     fairway: outline(join(24, way([[110, 420], [560, 420]], 112), disc(800, 420, 312))),
@@ -225,14 +226,14 @@ const SHAPES = {
   36: {
     fairway: outline(join(14, box(40, 60, 480, 760, 190), box(440, 112, 860, 656, 20), ...[[566, 190], [566, 690], [1300, 190], [1300, 690]].map(p => disc(...p, 122)))),
     // The moat, all the way round.
-    water: [rect(490, 20, 72, 840), rect(490, 20, 960, 166), rect(490, 694, 960, 166), rect(1304, 20, 160, 840), ...outline(cut(box(96, 640, 200, 160, 40), box(166, 640, 40, 60, 4), disc(186, 706, 42)))],
+    water: [rect(490, 20, 72, 840), rect(490, 20, 960, 166), rect(490, 694, 960, 166), rect(1304, 20, 160, 840), ...outline(cut(box(40, 640, 256, 190, 40), box(20, 560, 216, 180, 30)))],
   },
 }
 
 const out = {}
 for (const [n, s] of Object.entries(SHAPES)) {
   const f = depth(s.fairway), o = (out[n] = { fairway: s.fairway })
-  for (const k of ['water', 'ice']) if (s[k]) o[k] = s[k].flatMap(a => { const g = depth([a]); return outline((x, y) => Math.max(f(x, y) - 6, g(x, y))) })
+  for (const k of ['water', 'ice', 'sand']) if (s[k]) o[k] = s[k].flatMap(a => { const g = depth([a]); return outline((x, y) => Math.max(f(x, y) - 6, g(x, y))) })
   // Sugar everywhere but on the path, as far as under the rail.
   if (s.path) o.sand = outline((x, y) => {
     let d = 1e9

@@ -39,7 +39,7 @@ On macOS 13 or 14 there is a shorter way for steps 3 and 4: hold **Control** and
 
 ## How to play
 
-Get the ball into the cup in as few strokes as you can. Ten strokes is the limit, then you pick it up. A ball in the drink or off the cake costs one extra.
+Get the ball into the cup in as few strokes as you can. Ten strokes is the limit, then you pick it up. A ball in the drink or off the cake goes back to where it lay; only the putt counts.
 
 | | Aim and putt | Look around |
 |---|---|---|

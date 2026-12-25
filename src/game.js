@@ -197,10 +197,9 @@ export function createGame(view, loader) {
     if (st === 'splash' || st === 'lost') {
       phase = 'wait'
       if (!squeezed) {
-        strokes++
-        updateHud()
+        // Back to where it was; the putt counts, nothing more.
         input.pad.rumble(0.35, 220)
-        shout(st === 'splash' ? 'Splash! +1' : 'Off the course! +1', 'bad', 1.2)
+        shout(st === 'splash' ? 'Splash!' : 'Off the course!', 'bad', 1.2)
       }
       return after(1.15, () => {
         P.place(sim, ...spot)

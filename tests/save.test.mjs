@@ -6,6 +6,8 @@ import { isRecord, shelve } from '../src/save.js'
 const SWEET = [4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18].map(n => n - 1)
 const CLIMB = Array.from({ length: 17 }, (_, i) => i + 19)
 const SOUR = [18, ...CLIMB]
+const AGAIN = [3, 4, 5, 11, 14, 16, 17, 19, 25, 34, 36].map(n => n - 1) // the ones that were done over last
+const all = (...l) => [...new Set(l.flat())].sort((a, b) => a - b)
 const GONE = [...new Set([...[3, 6, 7, 11, 12, 15, 20, 24, 25, 27, 31, 34, 35, 36].map(n => n - 1), ...SWEET, ...SOUR])].sort((a, b) => a - b)
 const done = HOLES.map(h => ({ ...h, draft: undefined }))
 const saved = () => ({
@@ -38,26 +40,33 @@ test('bests on replaced holes and both course records are put aside, and nothing
 test('a save from the landmark holes only loses what was replaced since', () => {
   const s = { ...saved(), layout: 2, before: { 1: { best: {}, holeBest: { 2: 4 } } } }, old = saved()
   assert.equal(shelve(s, done), true)
-  assert.deepEqual(Object.keys(s.before[2].holeBest).map(Number), [...SWEET, ...SOUR])
+  assert.deepEqual(Object.keys(s.before[2].holeBest).map(Number), all(SWEET, SOUR, AGAIN))
   assert.deepEqual({ ...s.holeBest, ...s.before[2].holeBest }, old.holeBest)
   assert.deepEqual([s.best, s.before[2].best], [{}, old.best])
   assert.deepEqual(s.before[1], { best: {}, holeBest: { 2: 4 } })
   assert.equal(shelve(s, done), false)
 })
 
-test('a save from the new Sweet 18 keeps all of that course', () => {
+test('a save from the new Sweet 18 keeps the holes there that were not done over', () => {
   const s = { ...saved(), layout: 3 }, old = saved()
   assert.equal(shelve(s, done), true)
-  assert.deepEqual(Object.keys(s.before[3].holeBest).map(Number), SOUR)
-  assert.deepEqual([s.best, s.before[3].best], [{ sweet: old.best.sweet }, { sour: old.best.sour }])
+  assert.deepEqual(Object.keys(s.before[3].holeBest).map(Number), all(SOUR, AGAIN))
+  assert.deepEqual([s.best, s.before[3].best], [{}, old.best])
 })
 
-test('a save from before the Sour 18 was put in order keeps the one hole that stayed', () => {
+test('a save from before the Sour 18 was put in order keeps the Sweet holes that were not done over', () => {
   const s = { ...saved(), layout: 4 }, old = saved()
   assert.equal(shelve(s, done), true)
-  assert.deepEqual(Object.keys(s.before[4].holeBest).map(Number), CLIMB)
-  assert.equal(s.holeBest[18], old.holeBest[18])
-  assert.deepEqual([s.best, s.before[4].best], [{ sweet: old.best.sweet }, { sour: old.best.sour }])
+  assert.deepEqual(Object.keys(s.before[4].holeBest).map(Number), all(CLIMB, AGAIN))
+  assert.deepEqual({ ...s.holeBest, ...s.before[4].holeBest }, old.holeBest)
+  assert.deepEqual([s.best, s.before[4].best], [{}, old.best])
+})
+
+test('a save from version 1.1 only loses the eleven holes that were done over', () => {
+  const s = { ...saved(), layout: 5 }, old = saved()
+  assert.equal(shelve(s, done), true)
+  assert.deepEqual(Object.keys(s.before[5].holeBest).map(Number), AGAIN)
+  assert.deepEqual({ ...s.holeBest, ...s.before[5].holeBest }, old.holeBest)
 })
 
 test('that happens only once, also after a reload', () => {

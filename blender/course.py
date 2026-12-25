@@ -1798,7 +1798,7 @@ def bridge(H):
 # Holes whose pipes cross in the open or have to turn back sharply: for each pipe how far it runs on along the shaft's way out and back along the
 # spout before it bends, and the part of its length over which it dives. The same for one that would come up through a
 # lower cake on its way. Others are hidden and bend as they like.
-BENDS = {23: {1: (330, 330, 0.0, 0.27)}, 33: {0: (200, 100, 0.1, 0.95)}, 34: {0: (20, 280, 0.1, 0.95)}}      # build/check_pipes.py --search, build/bend_try.py
+BENDS = {4: {0: (0, 100, 0.0, 0.3)}, 17: {0: (0, 60, 0.0, 0.3)}, 25: {0: (0, 220, 0.0, 0.3)}, 23: {1: (330, 330, 0.0, 0.27)}, 33: {0: (200, 100, 0.1, 0.95)}, 34: {0: (20, 280, 0.1, 0.95)}}      # build/check_pipes.py --search, build/bend_try.py
 
 
 def route(H, i):

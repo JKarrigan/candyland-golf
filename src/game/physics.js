@@ -660,7 +660,7 @@
       if (beside(b, s, BALL_R)) hitCapsule(sim, s[0], s[1], s[2], s[3], 0, 0.76, null, 'wall')
     }
     for (const t of course.tubes) hitCapsule(sim, ...t.spout, SPOUT_R, 0.6, null, 'wall')
-    for (const p of course.posts) hitCapsule(sim, p[0], p[1], p[0], p[1], p[2], 0.76, null, 'wall')
+    for (const p of course.posts) hitCapsule(sim, p[0], p[1], p[0], p[1], p[2], course.def.pinball ? 0.88 : 0.76, null, 'wall')
     for (const g of course.bumpers) {
       const nx = b.x - g[0], ny = b.y - g[1]
       const d = Math.hypot(nx, ny) || 1e-6
@@ -669,7 +669,7 @@
       b.x = g[0] + (nx / d) * min
       b.y = g[1] + (ny / d) * min
       // On a tilted table a ball would roll back at the same gumball for ever, so those tire.
-      const v = bounce(b, nx / d, ny / d, 0.95, 0, 0, g[3] ? 250 * 0.86 ** b.bumps++ : 250)
+      const v = bounce(b, nx / d, ny / d, 0.95, 0, 0, g[3] ? (course.def.kick || 250) * 0.86 ** b.bumps++ : 250)
       if (v > 5) sim.events.push({ type: 'bumper', v, x: g[0], y: g[1], ref: g })
     }
   }

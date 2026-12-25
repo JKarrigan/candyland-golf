@@ -220,3 +220,14 @@ Ten Sour holes were drawn anew, two were made harder (Avalanche, Figure Skater),
 - `BENDS` in `blender/course.py` holds the bends of pipes that must turn back sharply (`build/bend_try.py`), and of the one on 23 that has to dive under the middle cloud. `build/pokes.py` tells whether a pipe comes up through the turf on its way.
 - Levels: keep the border of a level at least 45 from the side of a cake that stands on another height, or the cake's side opens up (33, 35). Water areas that touch are drawn as one pool; arrows only show where a ramp really tilts.
 - `LAYOUT` 5 in `src/save.js` puts bests on holes 20 to 36 and the Sour course record aside: those numbers are other holes now.
+
+## Sixth part: eleven holes done over, after playing them
+
+Holes 3, 4, 5, 11, 14, 16, 17, 19, 25, 34 and 36 were played and found wanting: one way was the only good one, or the fun part could not be reached.
+
+- Measure both ways: let the shaky player play a hole with and without its short cut (`tubes: []`, `cannons: []`). More than about a stroke apart, and there is no choice.
+- `pinball: true` on a hole (3, 34) makes its arrows race and its mints springier; `kick` is how hard gumballs throw. The pull itself is a hidden boost over the ramp, about five times what the tilt does. `arrows: true` on a hidden boost draws white arrows for it.
+- Water costs only the putt that went in. The same goes for falling off the course.
+- What the pointer means is `aimedAt()` in `src/game/height.js`: the turf under it, or the loop it points at.
+- An island in a pool cannot be built (pools are drawn as one outline), a causeway can.
+- `LAYOUT` 6 puts bests on the eleven and both course records aside. The Sweet 18 is par 59 now, the Sour 18 par 74.

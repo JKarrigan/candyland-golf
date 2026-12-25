@@ -1,6 +1,6 @@
 {
   "name": "candyland-golf",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "A candy-coloured mini golf game in 3D for the browser.",

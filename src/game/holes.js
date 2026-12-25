@@ -29,7 +29,7 @@
     const l = Math.hypot(to[0] - x, to[1] - y), c = (to[0] - x) / l, s = (to[1] - y) / l
     return { cannons: [{ x, y, r: 24, to, hang }], carriage: { poly: rect(22, -24, 49, 48).map(([a, b]) => [x + a * c - b * s, y + a * s + b * c]), h: 40 } }
   }
-  const gun = cannon(186, 706, [980, 470], 1.7)
+  const gun = cannon(150, 690, [900, 290], 1.7)
   const TOWERS = [[576, 200], [576, 680], [1290, 200], [1290, 680]]
 
   /** A house of the gingerbread village, the size of its model. (x, y) is the middle of the front; the door leads towards dir, 0 or 90. */
@@ -79,34 +79,36 @@
     },
     {
       name: 'Gumball Pinball', par: 3, world: 0,
-      hint: 'Up the lane, round the dome, and tumble home.',
-      tee: [140, 487], cup: [165, 250],
+      hint: 'Pull the plunger and let it rattle. The table brings you home.',
+      tee: [140, 487], cup: [125, 120],
       fairway: [[[80, 530, 26], [80, 70, 40], [680, 70], ...arc(680, 300, 230, -88, 88, 30), [680, 530]]],
-      blocks: [bar(80, 444, 690, 444, 20), bar(230, 70, 230, 175, 20), bar(230, 325, 230, 444, 20)],
+      // A bar off the dome throws the ball in among the gumballs, and two slings at the bottom lead it out.
+      blocks: [bar(80, 444, 690, 444, 20), bar(680, 56, 600, 116, 20), bar(350, 58, 230, 185, 20), bar(350, 440, 230, 315, 20)],
       // The lane and the dome lie flat, high up. Only the table between them falls, steeply, back to the cup.
       levels: [{ area: rect(-500, -500, 2000, 1600), z: 64 }, { area: rect(-500, -500, 750, 944), z: 0 }, { area: rect(250, -500, 430, 944), z: 64, to: 0, dir: 180 }],
-      boosts: [{ area: rect(250, 70, 430, 364), dir: 180, a: 110, hidden: true }],
-      bumpers: [[620, 170, 28, 'gumball'], [620, 330, 28, 'gumball'], [500, 250, 32, 'gumball'], [390, 150, 24, 'gumball'], [390, 350, 24, 'gumball']],
-      posts: [[300, 205, 14]],
+      // About five times what the tilt alone would do, a push off the dome, and the plunger in the lane.
+      boosts: [{ area: rect(250, 70, 430, 364), dir: 180, a: 700, hidden: true }, { area: rect(680, 40, 240, 380), dir: 180, a: 260, hidden: true, arrows: true }, { area: rect(200, 455, 300, 75), dir: 0, a: 1000, hidden: true }],
+      pinball: true, kick: 400,
+      bumpers: [[610, 190, 26], [610, 285, 26], [610, 376, 24], [510, 140, 24], [515, 230, 26], [510, 320, 26], [410, 115, 22], [410, 250, 30], [410, 385, 22]].map(b => [...b, 'gumball']),
     },
     {
       name: 'Blue Razz River', par: 3, world: 0,
-      hint: 'The river comes by three times. Its bridges get narrower.',
+      hint: 'Take the liquorice ferry round the bends, or thread the mints to the tunnel.',
       tee: [130, 560], cup: [830, 110],
       fairway: shapes[4].fairway,
       water: shapes[4].water,
-      bridges: [rect(410, 512, 100, 96), rect(454, 298, 104, 74), rect(500, 80, 112, 54)],
+      bridges: [rect(410, 504, 100, 108), rect(500, 72, 112, 76)], belts: [{ area: rect(300, 272, 400, 126), dir: 180, v: 210 }],
       levels: [{ area: HUGE, z: 0 }, { area: rect(-900, 178, 3000, 82), z: 30, to: 0, dir: 270 }, { area: rect(-900, 260, 3000, 2000), z: 30 }, { area: rect(-900, 406, 3000, 80), z: 60, to: 30, dir: 270 }, { area: rect(-900, 486, 3000, 2000), z: 60 }],
-      tubes: [{ in: [655, 594], out: [680, 142], dir: 285, depth: 34 }],
-      bumpers: [[735, 150, 14]], posts: [[330, 290, 14], [600, 575, 13]],
+      tubes: [{ in: [668, 590], out: [680, 142], dir: 285, depth: 48 }],
+      bumpers: [[735, 150, 14]], posts: [[606, 548, 12], [606, 616, 12]],
     },
     {
       name: 'Brown Sugar Beach', par: 3, world: 0,
-      hint: 'Follow the grass through the sugar, or be brave and cut across.',
-      tee: [150, 180], cup: [1010, 190],
-      // A cookie shaped bay. The grass winds through it, sugar lies on both sides.
-      fairway: shapes[5].fairway, sand: shapes[5].sand,
-      mounds: [{ x: 458, y: 330, r0: 14, r1: 74, a: 130 }, { x: 726, y: 400, r0: 14, r1: 84, a: 130 }],
+      hint: 'Skip over both lagoons on the jellies, walk to the causeway and hop once, or go all the way round.',
+      tee: [130, 410], cup: [1050, 410],
+      fairway: shapes[5].fairway, sand: shapes[5].sand, water: shapes[5].water,
+      springs: [{ x: 278, y: 410, r: 40, keep: true }, { x: 640, y: 410, r: 40, keep: true }],
+      bumpers: [[330, 125, 24], [600, 80, 24], [870, 125, 24]],
     },
     {
       name: 'The Gingerbread Mill', par: 3, world: 0,
@@ -176,16 +178,17 @@
     },
     {
       name: 'The Cocoa Water Mill', par: 4, world: 1,
-      hint: 'Ride the wheel and the flume floats you home. Or walk the garden.',
-      tee: [150, 620], cup: [1330, 160],
+      hint: 'Catch a bucket and the flume carries you all the way into the hole. Or walk the garden.',
+      tee: [150, 620], cup: [1330, 200],
       fairway: shapes[11].fairway,
       water: shapes[11].water,
-      bridges: [rect(992, 408, 118, 56), rect(992, 165, 118, 70)], belts: [{ area: rect(610, 165, 382, 70), dir: 0, v: 170 }, { area: rect(1110, 165, 50, 70), dir: 0, v: 170 }],
-      blocks: [bar(400, 60, 400, 165, 24), bar(400, 235, 400, 437, 24), bar(585, 60, 585, 165, 24), bar(585, 235, 585, 437, 24), bar(388, 425, 597, 425, 24), bar(597, 247, 1000, 247, 22), bar(200, 400, 388, 400, 22)],
+      bridges: [rect(992, 408, 118, 56)], belts: [{ area: rect(610, 165, 555, 70), dir: 0, v: 170 }],
+      mounds: [{ x: 1330, y: 200, r0: 14, r1: 120, a: -120 }], // a ball off the flume always goes in
+      blocks: [bar(400, 60, 400, 165, 24), bar(400, 235, 400, 437, 24), bar(585, 60, 585, 165, 24), bar(585, 235, 585, 437, 24), bar(388, 425, 597, 425, 24), bar(597, 247, 1160, 247, 22), bar(738, 153, 1160, 153, 22), bar(200, 400, 388, 400, 22)],
       levels: [{ area: rect(400, 425, 185, 400), z: 0, to: 60, dir: 0 }, { area: from(1170), z: 26 }, { area: rect(585, -900, 585, 3000), z: 60, ledge: true }],
       wheels: [{ x: 492.5, y: 200, r: 96, axle: 29, buckets: 6, speed: 1.1, dock: 70, from: [400, 200], to: [600, 200], out: 150 }],
       solids: [{ poly: rect(610, 92, 120, 62), h: 80 }], places: [{ name: 'wheel_house', x: 670, y: 123 }],
-      bumpers: [[720, 330, 20], [900, 330, 20], [1290, 330, 20]], posts: [[250, 300, 16], [760, 460, 16], [1240, 220, 14]],
+      bumpers: [[720, 330, 20], [900, 330, 20], [1290, 330, 20]], posts: [[250, 300, 16], [760, 460, 16]],
     },
     {
       name: 'Hungry Gummy Bear', par: 4, world: 1,
@@ -217,8 +220,8 @@
       tubes: [{ in: [700, 474], out: [1475, 535], dir: 350, depth: 34 }],
     },
     {
-      name: 'Zig Zag Zing', par: 5, world: 2,
-      hint: 'Bank it off the flat ends. Every leg has a new trick.',
+      name: 'Zig Zag Zing', par: 4, world: 2,
+      hint: 'Bank it off the flat ends. The tunnel saves a leg, the ice chute hurls you round it.',
       tee: [146, 560], cup: [1118, 570],
       // A lightning bolt. Its corners are cut flat, so a ball that runs down the middle of a leg bounces into the next.
       fairway: shapes[14].fairway,
@@ -228,7 +231,7 @@
       gates: [{ a: [430, 391], b: [580, 329], period: 2.8, open: 0.6 }],
       rotors: [{ x: 826, y: 218, arms: 2, len: 50, w: 12, hub: 14, speed: 1.2 }],
       tubes: [{ in: [630, 625], out: [938, 348], dir: 0, depth: 34 }],
-      bumpers: [[975, 310, 15], [1050, 400, 15]], water: shapes[14].water,
+      bumpers: [[975, 310, 15]], water: shapes[14].water, ice: shapes[14].ice,
     },
     {
       name: 'The Cuckoo Clock', par: 3, world: 2,
@@ -248,27 +251,28 @@
     },
     {
       name: 'Ski Jump', par: 3, world: 2,
-      hint: 'Down the slalom, onto the big jelly, over the gorge.',
+      hint: 'Straight down the hill, onto the big jelly and over the gorge. Too gentle and you go for a swim.',
       tee: [130, 190], cup: [655, 590],
       fairway: shapes[16].fairway,
-      levels: [{ area: HUGE, z: 0 }, { area: rect(860, -900, 700, 1350), z: 40 }, { area: rect(1040, 424, 460, 118), z: 40, to: 0, dir: 90 }, { area: rect(-900, -900, 1760, 1350), z: 80, ledge: true }, { area: rect(-900, -900, 1130, 1350), z: 170 }, { area: rect(230, -900, 420, 1350), z: 170, to: 80, dir: 0 }],
-      posts: [[300, 150, 11], [300, 215, 11], [420, 190, 11], [420, 255, 11], [540, 145, 11], [540, 210, 11], [1160, 130, 12], [820, 590, 14], [820, 690, 14]],
+      levels: [{ area: HUGE, z: 0 }, { area: rect(860, -900, 700, 1350), z: 40 }, { area: rect(1040, 424, 460, 118), z: 40, to: 0, dir: 90 }, { area: rect(-900, -900, 1760, 1350), z: 80, ledge: true }, { area: rect(-900, -900, 1130, 1350), z: 240 }, { area: rect(230, -900, 420, 1350), z: 240, to: 80, dir: 0 }],
+      posts: [[1160, 130, 12], [820, 590, 14], [820, 690, 14]],
       springs: [{ x: 775, y: 190, r: 50, keep: true }], tubes: [{ in: [690, 275], out: [1060, 380], dir: 0, depth: 34 }, { in: [1255, 190], out: [1040, 582], dir: 140, depth: 34 }],
       ice: shapes[16].ice, sand: [blob(985, 600, 34, 36, 3)],
       water: shapes[16].water,
     },
     {
       name: 'Swirly Maze', par: 3, world: 2,
-      hint: 'Three rings, three ways in: the door, the ice or the long way round.',
-      tee: [120, 380], cup: [660, 380],
-      fairway: shapes[17].fairway,
-      // Each ring lies a step lower. Straight on: a door that opens and shuts. Down: a wide gap. Up: over the ice, past a pipe to the middle.
-      levels: [{ area: HUGE, z: 0 }, { area: ring(660, 380, 126, 228), z: 28, ledge: true, round: [660, 380, 126, 228] }, { area: ring(660, 380, 228, 900), z: 56, ledge: true, round: [660, 380, 228, 900] }],
-      blocks: [strip(arc(660, 380, 228, 133, 170, 14), 20), strip(arc(660, 380, 228, 190, 316, 40), 20), strip(arc(660, 380, 228, 346, 462, 36), 20),
-        strip(arc(660, 380, 126, 46, 192, 34), 18), strip(arc(660, 380, 126, 224, 372, 34), 18), bar(...polar(660, 380, 138, 64), ...polar(660, 380, 217, 64), 18)],
-      gates: [{ a: polar(660, 380, 228, 190), b: polar(660, 380, 228, 170), period: 2.6, open: 0.45 }, { a: polar(660, 380, 136, 0), b: polar(660, 380, 218, 0), period: 2.4, open: 0.5, phase: 0.4 }],
-      tubes: [{ in: polar(660, 380, 282, 256), out: [690, 306], dir: 155, depth: 34 }], ice: shapes[17].ice,
-      discs: [{ x: 800, y: 622, r: 44, speed: 1.6 }], bumpers: [[912, 500, 18]], posts: [[610, 430, 11], [715, 340, 11]],
+      hint: 'Hit it hard and skate the swirl all the way down. Or stop half way, at the pipe.',
+      tee: [130, 101], cup: [660, 380],
+      // A snail's shell. The lane from the tee runs into the outer lap along the rail, which curls in after one round and
+      // leads the ball a step down into the inner lap; the wall of that one curls in to the bowl round the cup.
+      fairway: [[[60, 152, 40], [60, 50, 40], ...arc(660, 380, 330, 270, 510, 54), ...arc(660, 380, q => 330 - 94 * q ** 1.3, 512, 591, 24), [516, 176, 14], [488, 152, 30]]],
+      levels: [{ area: HUGE, z: 0 }, { area: ring(660, 380, 126, 228), z: 28, ledge: true, round: [660, 380, 126, 228] }, { area: ring(660, 380, 228, 900), z: 56, ledge: true, round: [660, 380, 228, 900] },
+        { area: rect(-900, -900, 1100, 3000), z: 120 }, { area: [[200, -900], [400, -900], [400, 200], [330, 240], [200, 400]], z: 120, to: 56, dir: 0 }],
+      blocks: [strip(arc(660, 380, 228, 233, 538, 60), 20), strip([...arc(660, 380, q => 229 - 103 * q, 95, 180, 24), ...arc(660, 380, 126, 185, 374, 38)], 20), strip(arc(660, 380, 126, 56, 85, 8), 20)],
+      gates: [{ a: polar(660, 380, 126, 14), b: polar(660, 380, 126, 56), period: 2.2, open: 0.5 }],
+      tubes: [{ in: polar(660, 380, 270, 80), out: [682, 462], dir: 235, depth: 46 }], ice: [[...arc(660, 380, 332, 272, 512, 50), ...arc(660, 380, q => 332 - 94 * (q * 71 / 79) ** 1.3, 513, 583, 20), ...arc(660, 380, 229, 583, 272, 70)]],
+      mounds: [{ x: 660, y: 380, r0: 14, r1: 112, a: -130 }], posts: [[800, 500, 13], [752, 628, 13]],
     },
     {
       name: 'Grand Slam Sundae', par: 6, world: 2,
@@ -292,14 +296,14 @@
     // ── Lollipop Lawn ──
     {
       name: 'Spin Cycle', par: 3, world: 0,
-      hint: 'Three lollipops, turning like gears. Let them hand you on.',
+      hint: 'Three lollipops, turning like gears. Let them hand you on to the dish, or sneak through the pipe.',
       tee: [110, 590], cup: [1330, 300],
       fairway: shapes[19].fairway,
       levels: [{ area: HUGE, z: 0 }, { area: upTo(835), z: 38 }, { area: rect(835, -900, 100, 3000), z: 38, to: 0, dir: 0 }, { area: upTo(465), z: 76 }, { area: rect(465, -900, 100, 3000), z: 76, to: 38, dir: 0 }],
       discs: [{ x: 330, y: 440, r: 122, speed: 1.9 }, { x: 700, y: 280, r: 122, speed: -1.9 }, { x: 1070, y: 440, r: 122, speed: 1.9 }],
-      tubes: [{ in: [806, 84], out: [1280, 262], dir: 75, depth: 34 }],
+      tubes: [{ in: [806, 84], out: [1250, 272], dir: 80, depth: 34 }],
       water: shapes[19].water,
-      posts: [[1245, 352, 14]],
+      mounds: [{ x: 1330, y: 300, r0: 14, r1: 64, a: -90 }],
     },
     {
       name: 'Lollipop Swirl', par: 3, world: 0,
@@ -364,17 +368,20 @@
     // ── The Chocolate Works, sour ──
     {
       name: 'Loop de Lick', par: 4, world: 1,
-      hint: 'All aboard! Drop, loop, bend, loop. Keep your hands inside.',
+      hint: 'Drop, loop, bend, loop, and the lift takes you home. The tunnel is shorter, but it ends in sugar.',
       tee: [120, 130], cup: [1110, 760],
       fairway: shapes[25].fairway,
-      // The station stands high. One steep drop, then a bend, a hump, and down to the green.
-      levels: [{ area: HUGE, z: 0 }, { area: rect(-900, -900, 3000, 1540), z: 42 }, { area: rect(60, 600, 260, 110), z: 42, to: 0, dir: 90 }, { area: rect(-900, -900, 1160, 1283), z: 150 }, { area: rect(260, -900, 260, 1283), z: 150, to: 42, dir: 0 }, { area: rect(330, 350, 190, 40), z: 42 },
-        { area: rect(880, 376, 120, 244), z: 72, to: 42, dir: 0 }, { area: rect(760, 376, 120, 244), z: 72, to: 42, dir: 180 }],
-      loops: [{ x: 680, y: 130, dir: 0, r: 60, w: 64 }, { x: 500, y: 490, dir: 180, r: 56, w: 64 }],
-      blocks: [rect(620, 40, 120, 56), rect(620, 164, 120, 56), rect(440, 524, 120, 60)], sand: [rect(440, 414, 120, 42)],
-      tubes: [{ in: [1238, 330], out: [860, 775], dir: 75, depth: 34 }],
+      // The station stands high. One steep drop, a bend that leans inwards, and a second drop into the second loop.
+      levels: [{ area: HUGE, z: 0 }, { area: rect(-900, -900, 3000, 1210), z: 72 }, { area: rect(-900, 310, 3000, 330), z: 42 }, { area: rect(1010, 190, 900, 210), z: 72, to: 42, dir: 90 },
+        { area: [[-900, 383], [330, 383], [330, 310], [640, 310], [640, 2000], [-900, 2000]], z: 0 }, { area: rect(640, 310, 240, 330), z: 42, to: 0, dir: 180 },
+        { area: rect(-900, -900, 1160, 1283), z: 170 }, { area: rect(260, -900, 260, 1210), z: 170, to: 72, dir: 0 }],
+      loops: [{ x: 680, y: 130, dir: 0, r: 60, w: 64 }, { x: 500, y: 490, dir: 180, r: 56, w: 84 }],
+      // The lift brings a ball that has done both loops right beside the cup. The tunnel ends in a pocket of sugar next to it.
+      belts: [{ area: rect(110, 560, 140, 170), dir: 90, v: 170 }, { area: rect(180, 802, 820, 64), dir: 0, v: 170 }],
+      blocks: [rect(620, 40, 120, 56), rect(620, 164, 120, 56), rect(440, 534, 120, 60), rect(600, 793, 220, 9)], sand: [rect(600, 734, 200, 59)],
+      tubes: [{ in: [1238, 330], out: [740, 775], dir: 125, depth: 34 }],
       solids: [{ poly: rect(70, 222, 128, 90), h: 60 }], places: [{ name: 'station', x: 134, y: 267 }],
-      bumpers: [[560, 765, 17], [680, 835, 17]], posts: [[1170, 740, 14]],
+      posts: [[1170, 740, 14]],
     },
     {
       name: 'Box of Chocolates', par: 4, world: 1,
@@ -490,11 +497,12 @@
       posts: [[1170, 420, 15]], sand: [blob(1190, 640, 56, 36, 2)],
     },
     {
-      name: 'Plinko Peak', par: 5, world: 2,
+      name: 'Plinko Peak', par: 4, world: 2,
       hint: 'Hug the edge for the ski run. The middle pays, between two pools.',
       tee: [120, 660], cup: [1270, 400],
       fairway: shapes[34].fairway,
       levels: [{ area: HUGE, z: 0 }, { area: upTo(1000), z: 42 }, { area: rect(1000, -900, 110, 3000), z: 42, to: 0, dir: 0 }, { area: upTo(280), z: 136 }, { area: rect(280, -900, 540, 3000), z: 136, to: 42, dir: 0 }],
+      boosts: [{ area: rect(280, -900, 540, 3000), dir: 0, a: 490, hidden: true }], pinball: true, // about five times what the tilt alone would do
       blocks: [bar(830, 220, 960, 220, 16), bar(830, 340, 960, 340, 16), bar(830, 460, 960, 460, 16), bar(830, 580, 960, 580, 16)],
       water: shapes[34].water,
       tubes: [{ in: [915, 400], out: [1190, 622], dir: 275, depth: 34 }],
@@ -519,20 +527,22 @@
       posts: [[800, 160, 14], [1050, 822, 12]],
     },
     {
-      name: 'Candy Castle', par: 6, world: 2,
-      hint: 'Storm the drawbridge, crawl in by the drain, or load yourself into the cannon.',
-      tee: [120, 130], cup: [1170, 440],
+      name: 'Candy Castle', par: 5, world: 2,
+      hint: 'Straight down the yard into the cannon, past the guard. Or try the drain, or storm the drawbridge.',
+      tee: [120, 130], cup: [1210, 600],
       fairway: shapes[36].fairway,
       levels: [{ area: HUGE, z: 0 }, { area: upTo(300), z: 42 }, { area: rect(300, -900, 120, 3000), z: 42, to: 0, dir: 0 }, { area: [[830, 200], [1280, 200], [1280, 680], [950, 680], [950, 576], [830, 576]], z: 44, ledge: true }, { area: rect(830, 584, 120, 84), z: 0, to: 44, dir: 0 }],
       // The moat, all the way round.
       water: shapes[36].water,
-      blocks: [bar(576, 200, 576, 390, 28), bar(576, 490, 576, 680, 28), bar(576, 200, 1290, 200, 28), bar(576, 680, 1290, 680, 28), bar(1290, 200, 1290, 680, 28), bar(822, 576, 958, 576, 16), bar(576, 540, 744, 540, 16), bar(20, 430, 262, 430, 18)],
+      blocks: [bar(576, 200, 576, 390, 28), bar(576, 490, 576, 680, 28), bar(576, 200, 1290, 200, 28), bar(576, 680, 1290, 680, 28), bar(1290, 200, 1290, 680, 28), bar(822, 576, 958, 576, 16), bar(576, 540, 744, 540, 16), bar(40, 530, 122, 668, 14), bar(262, 560, 192, 640, 14)],
       gates: [{ a: [832, 584], b: [832, 668], period: 3.4, open: 0.36 }],
       cannons: gun.cannons, solids: [gun.carriage, ...TOWERS.map(p => ({ poly: circle(...p, 40), h: 100 }))],
       drawbridges: [{ area: rect(482, 402, 94, 76), dir: 0, period: 7, open: 0.45 }],
-      tubes: [{ in: [104, 356], out: [660, 262], dir: 0, depth: 34 }],
+      tubes: [{ in: [250, 290], out: [660, 262], dir: 0, depth: 34 }],
       rotors: [{ x: 706, y: 440, arms: 2, len: 80, w: 13, hub: 16, speed: 1.7 }],
-      sand: [circle(1080, 470, 44)], bumpers: [[1200, 520, 14], [1200, 360, 14]], posts: [[440, 300, 15]],
+      sand: [circle(1080, 470, 44)], bumpers: [[1130, 520, 14], [1240, 480, 14]],
+      // One guard walks before the cannon, one before the cup.
+      sliders: [{ from: [100, 520], to: [240, 520], half: [0, 0], r: 15, period: 2.4 }, { from: [1080, 600], to: [1210, 520], half: [0, 0], r: 17, period: 1.9 }], posts: [[440, 300, 15]],
       places: [...TOWERS.map(([x, y], n) => ({ name: 'castle_tower', x, y, tint: ['#e8294f', '#5cc8f2', '#ffc83d', '#a24dff'][n] })), { name: 'castle_gate', x: 576, y: 440, cover: [-40, -50, 40, 50] }],
     },
 

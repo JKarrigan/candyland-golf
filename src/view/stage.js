@@ -1,7 +1,7 @@
 /* Puts a hole on screen: light, ball, putter, camera, picture quality. The game only talks to this file. */
 import * as THREE from 'three'
 import { P, HOLES } from '../game/index.js'
-import { liftAt, ballLift, ballHeight, heightAt } from '../game/height.js'
+import { liftAt, ballLift, ballHeight, heightAt, seenAt, aimedAt } from '../game/height.js'
 import * as assets from './assets.js'
 import * as standins from './standins.js'
 import { shared, setTier } from './materials.js'
@@ -437,20 +437,14 @@ export function createStage(canvas, loader) {
     },
 
     /** The board point under a spot on screen, on the turf's surface. */
-    toBoard(px, py) {
+    toBoard(px, py, ball) {
       if (!course) return null
       ndc.set((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2)
       ray.setFromCamera(ndc, camera)
       const { origin: o, direction: d } = ray.ray
       if (d.y > -0.02) return null
-      let h = heightAt(course, current.x, current.y), x = 0, y = 0
-      for (let i = 0; i < 3; i++) {
-        const k = (h * U - o.y) / d.y
-        x = (o.x + d.x * k) / U
-        y = (o.z + d.z * k) / U
-        h = P.inAny(course.fairway, x, y) ? heightAt(course, x, y) : h
-      }
-      return [x, y]
+      const eye = [o.x / U, o.z / U, o.y / U], way = [d.x, d.z, d.y]
+      return ball ? aimedAt(course, ball, eye, way) : seenAt(course, eye, way)
     },
     /** The direction on the board that looks like (dx, dy) on screen, at the ball. */
     screenAngle(b, dx, dy) {

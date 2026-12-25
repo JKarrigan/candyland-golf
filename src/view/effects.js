@@ -241,13 +241,19 @@ export function pushArrows(course, boosts = true, belts = true) {
     m.name = 'arrows'
     out.add(m)
   }
+  // Where a pinball table pulls hard, its arrows race.
+  const calm = { speed: 26, color: '#ffffff', size: 11, gap: 46, up: 1, strength: 0.42 }, wild = { ...calm, speed: 150, size: 16, gap: 52, strength: 0.85 }
+  const mid = a => [0, 1].map(i => { const q = a.map(p => p[i]); return (Math.min(...q) + Math.max(...q)) / 2 })
+  const pull = a => (course.def.pinball && course.boosts.some(b => b.hidden && P.inPoly(b.area, ...mid(a))) ? wild : calm)
   for (const l of course.levels) if (l.to != null) {
     // Only as much of the ramp as lies on the fairway.
     const f = course.fairway.flat(), clip = i => { const q = f.map(p => p[i]), lo = Math.min(...q), hi = Math.max(...q); return v => Math.max(lo, Math.min(hi, v)) }
     const cx = clip(0), cy = clip(1), way = l.to > l.z ? -1 : 1
-    add(l.area.map(p => [cx(p[0]), cy(p[1])]), l.v.map(c => c * way), { speed: 26, color: '#ffffff', size: 11, gap: 46, up: 1, strength: 0.42, ramp: true })
+    const area = l.area.map(p => [cx(p[0]), cy(p[1])])
+    add(area, l.v.map(c => c * way), { ...pull(area), ramp: true })
   }
-  for (const s of course.slopes) add(s.area, s.v, { speed: 26, color: '#ffffff', size: 11, gap: 46, up: 1, strength: 0.42 })
+  for (const s of course.slopes) add(s.area, s.v, pull(s.area))
+  for (const s of course.boosts) if (s.arrows) add(s.area, s.v, wild)
   if (boosts) for (const s of course.boosts) if (!s.hidden) add(s.area, s.v, { speed: 130, color: '#fff27a', size: 15, gap: 34, up: 1.6, strength: 0.9 })
   if (belts) for (const s of course.belts) add(s.area, s.v, { speed: s.speed, color: '#ffe9c9', size: 16, gap: 60, up: 1, strength: 0.8 })
   return out
