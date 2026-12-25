@@ -1,18 +1,10 @@
 # Candyland Golf
 
-Mini golf on giant cakes. Two courses of 18 holes, for one to four players taking turns on one computer: the easygoing **Sweet 18** and the tricky **Sour 18**, with gingerbread windmills, loops, tunnels, a hungry gummy bear, candy trains and a castle with a cannon. Free, no ads and no account.
-
-### [▶ Play it in your browser](https://jkarrigan.github.io/candyland-golf/)
+Mini golf on giant cakes. Two courses of 18 holes, for one to four players taking turns on one computer: the easygoing **Sweet 18** and the tricky **Sour 18**, with gingerbread windmills, loops, tunnels, a hungry gummy bear, candy trains and a castle with a cannon. Free, no ads, no account, and it works without the internet.
 
 ![The menu, beside a cake with a gingerbread windmill](docs/menu.jpg)
 
-## Play in your browser
-
-**[jkarrigan.github.io/candyland-golf](https://jkarrigan.github.io/candyland-golf/)** needs nothing installed. Use a computer with a mouse, trackpad or controller. Each hole loads as you reach it, so you need to be online, and your scores are kept in that browser.
-
 ## Download
-
-Install it instead if you want to play without the internet. The installed game keeps its own scores.
 
 | | |
 |---|---|
