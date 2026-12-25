@@ -4,7 +4,7 @@ import { HOLES } from '../src/game/index.js'
 
 const here = new URL('.', import.meta.url)
 const b64 = p => readFileSync(new URL(p, here)).toString('base64')
-const NEW = [20, 22, 23, 24, 26, 30, 33, 34, 35, 36], BOX = [1]
+const NEW = [3, 4, 5, 11, 14, 16, 17, 19, 25, 34, 36], BOX = [1]
 const WHAT = `Straight putt through a gap|L-shape, bank off the corner|Pull the plunger and tumble through the gumballs|Liquorice ferry round the bends, or thread the mints to the tunnel|Skip over two lagoons on the jellies, or walk the beach|Windmill door, or the garden path
 Down a fountain of cake, tier by tier|Three cakes, four pipes: pick a colour|Jump three rivers, or walk down the ramps|Three bowls, and a narrow bridge past the second|Catch a bucket and the flume floats you into the hole, or walk the garden|Feed the bear and he spits you to the cup
 Long ice slide, with a pipe at the bend|Zigzag past a gate, then a tunnel or an ice chute round the bend|Between the clock hands, past the pendulum|Straight down the hill, off the jelly and over the gorge|Skate the snail shell down to the bowl, or stop at the pipe|Loop, cannon, mill, drawbridge, then the funnel
@@ -14,7 +14,7 @@ Up past rolling snowballs, or catch the ski tow|Skate the eight, or cut across b
 const WORLDS = ['Lollipop Lawn', 'The Chocolate Works', 'Frostbite Pop']
 
 const card = n => {
-  const h = HOLES[n - 1], tag = NEW.includes(n) ? '<span class="tag new">New</span>' : BOX.includes(n) ? '<span class="tag box">Plain rectangle</span>' : ''
+  const h = HOLES[n - 1], tag = NEW.includes(n) ? '<span class="tag new">Redone in 1.2</span>' : BOX.includes(n) ? '<span class="tag box">Plain rectangle</span>' : ''
   return `<li><button type="button" data-n="${n}" aria-label="Enlarge hole ${n}, ${h.name}"><img src="data:image/webp;base64,${b64(`photos/${String(n).padStart(2, '0')}.webp`)}" alt="Hole ${n}, ${h.name}" width="1200" height="800"></button>
 <h4><b>${n}</b> ${h.name}</h4><p>${WHAT[n - 1]}</p><p class="meta">Par ${h.par}${tag}</p></li>`
 }
