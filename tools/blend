@@ -1,0 +1,63 @@
+#!/bin/bash
+# Runs a Blender script. ONE AT A TIME, whoever asks: two at once filled this Mac's memory and crashed it
+# (kernel panic in the graphics driver, 23 December 2026). It therefore also stays off the graphics card, uses only
+# part of the processor, waits until there is memory to spare, and stops Blender if memory runs short.
+# Do not start blender in any other way.
+# Usage: tools/blend blender/<script>.py [args...]
+set -u
+cd "$(dirname "$0")/.."
+NEED=45   # % of memory that must be free to begin
+STOP=15   # % below which Blender is stopped
+THREADS=9
+free() { memory_pressure -Q 2>/dev/null | awk -F'[: %]+' '/free percentage/ {print $(NF-1)+0; f=1} END {if (!f) print 0}'; }
+
+mkdir -p build
+lock=build/.blender
+# First come, first served: everyone waiting holds a ticket, and only the oldest one may take the lock.
+line=build/.blender-line
+mkdir -p "$line"
+ticket=$(printf '%s-%06d' "$(date +%s)" $$)
+: > "$line/$ticket"
+trap 'rm -f "$line/$ticket"' EXIT
+trap 'exit 130' INT TERM
+mine() {
+  local t
+  for t in $(ls "$line" | sort); do
+    [ "$t" = "$ticket" ] && return 0
+    # A ticket whose owner has gone does not count.
+    if ps -p $((10#${t#*-})) -o command= | grep -q 'tools/blend'; then return 1; fi
+    rm -f "$line/$t"
+  done
+}
+while ! { mine && mkdir "$lock" 2>/dev/null; }; do
+  # A lock whose owner has gone is free again.
+  p=$(cat "$lock/pid" 2>/dev/null) && ! ps -p "$p" -o command= | grep -q 'tools/blend' && rm -rf "$lock" && continue
+  sleep 3
+done
+echo $$ > "$lock/pid"
+rm -f "$line/$ticket"
+pid=
+trap '[ -n "$pid" ] && kill "$pid" 2>/dev/null; rm -rf "$lock"' EXIT
+trap 'exit 130' INT TERM
+
+for ((i = 0; $(free) < NEED; i++)); do
+  [ $i = 0 ] && echo "blend: waiting for memory, $(free)% free" >&2
+  [ $i -gt 60 ] && { echo "blend: still too little memory after 10 minutes, giving up" >&2; exit 75; }
+  sleep 10
+done
+
+s=$1; shift
+nice -n 10 blender -b -t $THREADS --factory-startup --python-exit-code 1 -P "$s" -- "$@" \
+  > >(grep --line-buffered -vE '^$|^Fra:|^Saved:|Deprecat|use_nodes|Baking map|INFO:') 2>&1 &
+pid=$!
+while kill -0 "$pid" 2>/dev/null; do
+  f=$(free)
+  if [ "$f" -lt $STOP ]; then
+    echo "blend: only $f% of memory free, stopping Blender to protect the computer" >&2
+    kill "$pid"; sleep 3; kill -9 "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null; pid=; exit 75
+  fi
+  sleep 2
+done
+wait "$pid"; code=$?; pid=
+exit $code

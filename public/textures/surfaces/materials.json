@@ -1,0 +1,338 @@
+{
+ "belt": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.08,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "boost": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.06,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "cake_0": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 0,
+  "coatRoughness": 0,
+  "sheen": 0.15,
+  "sheenColor": "#fff2c0",
+  "normalScale": 0.8
+ },
+ "cake_1": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 0,
+  "coatRoughness": 0,
+  "sheen": 0.15,
+  "sheenColor": "#99603a",
+  "normalScale": 0.8
+ },
+ "cake_2": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 0,
+  "coatRoughness": 0,
+  "sheen": 0.15,
+  "sheenColor": "#b9b0f0",
+  "normalScale": 0.8
+ },
+ "cream": {
+  "repeat": [
+   1.6666666666666667,
+   1.6666666666666667
+  ],
+  "roughness": 1,
+  "coat": 0.25,
+  "coatRoughness": 0.3,
+  "sheen": 0.2,
+  "sheenColor": "#fff0dc",
+  "normalScale": 1
+ },
+ "cup": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 0.6,
+  "coatRoughness": 0.12,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "drink_0": {
+  "repeat": [
+   0.5,
+   0.5
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.03,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "drink_1": {
+  "repeat": [
+   0.5,
+   0.5
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.03,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "drink_2": {
+  "repeat": [
+   0.5,
+   0.5
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.03,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "frosting_0": {
+  "repeat": [
+   0.7692307692307693,
+   0.7692307692307693
+  ],
+  "roughness": 1,
+  "coat": 0.4,
+  "coatRoughness": 0.26,
+  "sheen": 0.3,
+  "sheenColor": "#ffa6cb",
+  "normalScale": 0.7
+ },
+ "frosting_1": {
+  "repeat": [
+   0.7692307692307693,
+   0.7692307692307693
+  ],
+  "roughness": 1,
+  "coat": 0.7,
+  "coatRoughness": 0.14,
+  "sheen": 0.3,
+  "sheenColor": "#834620",
+  "normalScale": 0.45
+ },
+ "frosting_2": {
+  "repeat": [
+   0.7692307692307693,
+   0.7692307692307693
+  ],
+  "roughness": 1,
+  "coat": 0.4,
+  "coatRoughness": 0.26,
+  "sheen": 0.3,
+  "sheenColor": "#ffffff",
+  "normalScale": 0.8
+ },
+ "ice": {
+  "repeat": [
+   0.625,
+   0.625
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.04,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "pipe": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.05,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "rail_0": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.05,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1.0
+ },
+ "rail_1": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 0.45,
+  "coatRoughness": 0.22,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1.0
+ },
+ "rail_2": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.05,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1.0
+ },
+ "ramp": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 0.6,
+  "coatRoughness": 0.15,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "sprinkle": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 0.35,
+  "coatRoughness": 0.2,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "sugar": {
+  "repeat": [
+   2.5,
+   2.5
+  ],
+  "roughness": 1,
+  "coat": 0,
+  "coatRoughness": 0,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 0.7
+ },
+ "tee": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 0.15,
+  "coatRoughness": 0.3,
+  "sheen": 0.2,
+  "sheenColor": "#fff0f4",
+  "normalScale": 1
+ },
+ "tubes": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 1.0,
+  "coatRoughness": 0.05,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ },
+ "turf_0": {
+  "repeat": [
+   1.1111111111111112,
+   1.1111111111111112
+  ],
+  "roughness": 1,
+  "coat": 0,
+  "coatRoughness": 0,
+  "sheen": 0.55,
+  "sheenColor": "#c4f08c",
+  "normalScale": 1.0
+ },
+ "turf_1": {
+  "repeat": [
+   1.1111111111111112,
+   1.1111111111111112
+  ],
+  "roughness": 1,
+  "coat": 0,
+  "coatRoughness": 0,
+  "sheen": 0.55,
+  "sheenColor": "#c8ffe8",
+  "normalScale": 1.0
+ },
+ "turf_2": {
+  "repeat": [
+   1.1111111111111112,
+   1.1111111111111112
+  ],
+  "roughness": 1,
+  "coat": 0,
+  "coatRoughness": 0,
+  "sheen": 0.55,
+  "sheenColor": "#b8ccff",
+  "normalScale": 1.0
+ },
+ "wafer": {
+  "repeat": [
+   2.0833333333333335,
+   2.0833333333333335
+  ],
+  "roughness": 1,
+  "coat": 0,
+  "coatRoughness": 0,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 0.8
+ },
+ "well": {
+  "repeat": [
+   1,
+   1
+  ],
+  "roughness": 1,
+  "coat": 0.0,
+  "coatRoughness": 0,
+  "sheen": 0,
+  "sheenColor": "#ffffff",
+  "normalScale": 1
+ }
+}

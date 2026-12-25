@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3e4"/><stop offset="1" stop-color="#ff9dc4"/></linearGradient>
+    <linearGradient id="turf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fdc7c"/><stop offset="1" stop-color="#2aa650"/></linearGradient>
+    <radialGradient id="gum" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#ff86a6"/><stop offset=".45" stop-color="#ff3d6e"/><stop offset="1" stop-color="#c81a4c"/></radialGradient>
+    <radialGradient id="ball" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fdf1f5"/><stop offset="1" stop-color="#d9b9cb"/></radialGradient>
+    <pattern id="cane" width="92" height="92" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="92" height="92" fill="#fff6e6"/><rect width="46" height="92" fill="#e3163f"/></pattern>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#4a1140" stop-opacity=".28"/></linearGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#sky)"/>
+    <path d="M60 690C260 610 760 610 964 690V960H60z" fill="url(#turf)"/>
+    <path d="M60 812C300 748 724 748 964 812V884C724 820 300 820 60 884z" fill="url(#cane)"/>
+    <path d="M60 812C300 748 724 748 964 812V884C724 820 300 820 60 884z" fill="url(#shine)"/>
+    <path d="M60 884C300 820 724 820 964 884V960H60z" fill="#ff9dc4"/>
+    <ellipse cx="688" cy="708" rx="72" ry="20" fill="#4a1140"/>
+    <rect x="679" y="214" width="18" height="496" rx="9" fill="#fff6e6" stroke="#4a1140" stroke-width="7"/>
+    <path d="M697 226C764 200 806 262 872 236V372C806 398 764 336 697 362z" fill="#ffd23d" stroke="#4a1140" stroke-width="12" stroke-linejoin="round"/>
+    <ellipse cx="392" cy="730" rx="206" ry="30" fill="#1c7a3a" opacity=".55"/>
+    <path d="M212 700C212 470 278 318 392 318S572 470 572 700C572 752 212 752 212 700z" fill="url(#gum)" stroke="#4a1140" stroke-width="16" stroke-linejoin="round"/>
+    <ellipse cx="336" cy="430" rx="34" ry="56" transform="rotate(24 336 430)" fill="#fff" opacity=".85"/>
+    <circle cx="304" cy="532" r="14" fill="#fff" opacity=".7"/>
+    <g fill="#fff" opacity=".5"><circle cx="440" cy="470" r="8"/><circle cx="486" cy="560" r="8"/><circle cx="412" cy="600" r="8"/><circle cx="350" cy="650" r="8"/><circle cx="500" cy="670" r="8"/><circle cx="452" cy="390" r="7"/><circle cx="270" cy="620" r="7"/></g>
+    <ellipse cx="592" cy="762" rx="58" ry="14" fill="#1c7a3a" opacity=".55"/>
+    <circle cx="592" cy="710" r="52" fill="url(#ball)" stroke="#4a1140" stroke-width="12"/>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+# Makes the installers: npm run win, npm run mac. They end up in desktop/out.
+appId: com.jkarrigan.candylandgolf
+productName: Candyland Golf
+copyright: Joey Karrigan
+electronLanguages: [en, en-US]
+directories: { output: out, buildResources: assets }
+files: [main.js, preload.cjs, package.json]
+extraResources:
+  - { from: ../dist, to: game }
+  - THIRD_PARTY.txt
+compression: normal
+win:
+  icon: assets/icon-win.png
+  target: [{ target: nsis, arch: x64 }]
+nsis:
+  # One click, for this user only: Windows does not ask for an administrator.
+  oneClick: true
+  perMachine: false
+  artifactName: Candyland-Golf-Windows-Setup.exe
+  # The scores stay when the game is updated or removed.
+  deleteAppDataOnUninstall: false
+mac:
+  icon: assets/icon-mac.png
+  category: public.app-category.games
+  # One download for Apple chips and Intel. Signed without an Apple account ("-"): enough to run, not enough to be trusted.
+  target: [{ target: dmg, arch: universal }]
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+dmg:
+  artifactName: Candyland-Golf-Mac.dmg
+  title: Candyland Golf
+  contents:
+    - { x: 150, y: 190 }
+    - { x: 390, y: 190, type: link, path: /Applications }

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candyland Golf: which band?</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 40px 20px 60px; background: #ffb7d2; color: #4a1140; font: 600 17px/1.45 ui-rounded, "Baloo 2", system-ui, sans-serif }
+  main { max-width: 860px; margin: auto; display: grid; gap: 14px }
+  h1 { margin: 0; font-size: 34px; line-height: 1.1 } h2 { margin: 0; font-size: 21px } p { margin: 0 }
+  .row { background: #fff6e6; border: 3px solid #4a1140; border-radius: 18px; padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between }
+  .row > div:first-child { flex: 1 1 260px } .row p { font-weight: 500 }
+  .plays { display: flex; flex-wrap: wrap; gap: 8px }
+  button { font: inherit; color: inherit; min-height: 44px; padding: 0 14px; border: 3px solid #4a1140; border-radius: 12px; background: #ffd23d; cursor: pointer; transition: background .15s }
+  button:hover { background: #ffe07a } button[aria-pressed=true] { background: #4fdc8c }
+  :focus-visible { outline: 4px solid #2aa7ff; outline-offset: 2px }
+  a { color: inherit }
+</style>
+<main>
+  <h1>Which band?</h1>
+  <p>The same three tunes, played by five bands. Press a world to hear it; press it again to stop. Give each about half a minute: the melody comes and goes. "Try it in the game" plays one while you putt.</p>
+  <div id="bands" style="display:grid;gap:14px"></div>
+  <h1 style="margin-top:20px;font-size:26px">The ball in a pipe</h1>
+  <div class="row"><div><h2>New pipe sound</h2><p>Down the shaft, along the pipe with three bends, and out.</p></div><div class="plays"><button id="pipe">Play</button></div></div>
+</main>
+<script type="module">
+  import { BANDS } from '../src/music.js'
+  import { sound } from '../src/sound.js'
+  const ABOUT = {
+    toy: 'A music box, electric piano or bells. The first one.',
+    ukulele: 'Strummed ukulele, a shaker and someone whistling. Sunny.',
+    bossa: 'Nylon guitar, vibraphone and a soft shaker. Holiday resort.',
+    lofi: 'Slow, dull electric piano with lazy drums. The calmest one.',
+    arcade: 'Quick little notes like an old handheld game. This is the one the game has.',
+  }
+  const WORLDS = ['Lollipop Lawn', 'Chocolate Works', 'Frostbite Pop']
+  let now = null
+  sound.setMusic(false)
+  const list = document.getElementById('bands')
+  for (const [key, band] of Object.entries(BANDS)) {
+    const row = document.createElement('div')
+    row.className = 'row'
+    row.innerHTML = `<div><h2>${band.name}</h2><p>${ABOUT[key]} <a href="../?music=${key}">Try it in the game</a></p></div><div class="plays"></div>`
+    WORLDS.forEach((w, i) => {
+      const b = document.createElement('button')
+      b.textContent = w
+      b.setAttribute('aria-pressed', 'false')
+      b.onclick = () => {
+        const same = now === b
+        now?.setAttribute('aria-pressed', 'false')
+        now = same ? null : b
+        sound.unlock()
+        if (same) return sound.setMusic(false)
+        b.setAttribute('aria-pressed', 'true')
+        sound.setBand(key)
+        sound.setWorld(i)
+        sound.setMusic(true)
+      }
+      row.lastElementChild.append(b)
+    })
+    list.append(row)
+  }
+  document.getElementById('pipe').onclick = () => {
+    sound.unlock()
+    const at = (s, f) => setTimeout(f, s * 1000)
+    at(0, () => sound.play('shaft', 260)); at(0.09, () => sound.play('shaft', 190)); at(0.16, () => sound.play('shaft', 120)); at(0.24, () => sound.play('tubeIn'))
+    const long = 1.4
+    for (let s = 0; s < long; s += 0.02) at(0.26 + s, () => sound.roll('pipe', 0.45 + 0.55 * s / long))
+    ;[1, 2, 3].forEach(k => at(0.26 + long * 0.28 * k, () => sound.play('tubeKnock', 80 + 60 * k)))
+    at(0.26 + long, () => { sound.play('tubeOut', 260); sound.roll('pipe', 0.8) })
+    at(0.36 + long, () => sound.roll(null))
+  }
+</script>
+</html>

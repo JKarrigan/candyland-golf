@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+build/
+dist/
+*.blend1
+desktop/out/
+desktop/check.png
+__pycache__/

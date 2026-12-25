@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#ffb7d2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Candyland Golf</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 26C4 12 9 4 16 4s12 8 12 22c0 3-24 3-24 0z' fill='%23ff3d6e'/><ellipse cx='12' cy='11' rx='3' ry='2' fill='%23fff' opacity='.8'/></svg>">
+</head>
+<body data-screen="menu">
+  <canvas id="board" aria-label="Mini golf hole. Aim with the arrow keys. Hold the space bar for power and let go to putt."></canvas>
+  <div id="veil" class="on" aria-hidden="true">
+    <p class="veil-top"><b id="veilHole"></b><b id="veilPar"></b></p>
+    <div id="veilName"></div>
+    <div id="veilMap"></div>
+    <div id="veilTrack" class="back"><span class="rail"></span><span class="cup"></span><span class="pole"></span><span class="run"><i></i></span></div>
+    <p id="veilHint"></p>
+  </div>
+
+  <header id="hud">
+    <div class="plate">
+      <b id="hudHole" class="ball-badge">1</b>
+      <span class="hole-name"><strong id="hudName">First Lick</strong><small id="hudPar">Par 2</small></span>
+    </div>
+    <div class="plate turn" id="hudTurn"><i id="hudDot"></i><span id="hudPlayer">Player 1</span></div>
+    <div class="plate strokes"><small>Strokes</small><b id="hudStrokes">0</b></div>
+    <nav>
+      <button class="round" id="btnView" aria-label="View from above" aria-pressed="false" title="View from above (O)">
+        <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+      </button>
+      <button class="round" id="btnCard" aria-label="Scorecard" title="Scorecard">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg>
+      </button>
+      <button class="round" id="btnSound" aria-label="Sound" title="Sound">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+      <button class="round" id="btnTune" aria-label="Music" title="Music">
+        <svg viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.7" cy="17.5" r="2.3"/><circle cx="16.7" cy="15.5" r="2.3"/><path class="off" d="M4 4l16 16"/></svg>
+      </button>
+      <button class="round" id="btnMenu" aria-label="Menu" title="Menu">
+        <svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <footer id="tray">
+    <span id="hint"></span>
+    <div id="meter" aria-hidden="true"><i></i></div>
+  </footer>
+
+  <div id="banner" aria-hidden="true"><small></small><strong></strong><span></span></div>
+  <div id="shout" role="status" aria-live="polite"></div>
+
+  <main id="menu" class="screen">
+    <h1 aria-label="Candyland Golf"><span class="l1" aria-hidden="true"></span><span class="l2" aria-hidden="true"></span></h1>
+    <section class="card">
+      <h2>Who's putting?</h2>
+      <ol id="players"></ol>
+      <button class="link" id="btnAdd">Add a player</button>
+      <div class="courses">
+        <button class="big" id="btn-sweet" data-first>Sweet 18<small></small></button>
+        <button class="big sour" id="btn-sour">Sour 18<small></small></button>
+      </div>
+      <button class="big alt" id="btnContinue" hidden>Continue</button>
+      <div class="pair">
+        <button class="link" id="btnPractice">Practice one hole</button>
+        <button class="link" id="btnMusic">Music: on</button>
+        <button class="link" id="btnQuality">Graphics: auto</button>
+        <button class="link" id="btnFull" hidden>Full screen</button>
+        <button class="link" id="btnQuit" hidden>Quit</button>
+      </div>
+      <p id="best"></p>
+    </section>
+  </main>
+
+  <div id="practice" class="screen" role="dialog" aria-modal="true" aria-label="Practice one hole" hidden>
+    <section class="card wide">
+      <h2>Pick a hole</h2>
+      <div id="holeGrid"></div>
+      <button class="link" id="btnBack">Back</button>
+    </section>
+  </div>
+
+  <div id="score" class="screen" role="dialog" aria-modal="true" aria-label="Scorecard" hidden>
+    <section class="card wide">
+      <h2 id="scoreTitle">Scorecard</h2>
+      <div id="scoreTable"></div>
+      <p id="scoreNote"></p>
+      <button class="big" id="btnNext" data-first>Next hole</button>
+      <button class="link" id="btnOther" hidden>Pick another hole</button>
+    </section>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

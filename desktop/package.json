@@ -1,0 +1,21 @@
+{
+  "name": "candyland-golf",
+  "productName": "Candyland Golf",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A candy-coloured mini golf game in 3D.",
+  "author": "Joey Karrigan",
+  "main": "main.js",
+  "scripts": {
+    "game": "npm --prefix .. run build",
+    "start": "electron .",
+    "check": "electron . --check",
+    "win": "electron-builder --win --publish never",
+    "mac": "electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}
